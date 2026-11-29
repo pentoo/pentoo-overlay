@@ -17,24 +17,26 @@ pretend_build() {
 }
 
 dep_build() {
-  emerge --getbinpkg=y --buildpkg=n --jobs="$(nproc)" --load-average="$(nproc)" --verbose --onlydeps "${1}"
+  emerge --quiet-build=y --quiet-fail=y --getbinpkg=y --buildpkg=n --jobs="$(nproc)" --load-average="$(nproc)" --verbose --onlydeps "${1}"
 }
 
 # $1: atom, $2: its category/package, which never comes from a binpkg
 binpkg_build() {
-  emerge --getbinpkg=y --buildpkg=n --usepkg-exclude "${2}" --jobs="$(nproc)" --load-average="$(nproc)" --verbose "${1}"
+  emerge --quiet-build=y --quiet-fail=y --getbinpkg=y --buildpkg=n --usepkg-exclude "${2}" --jobs="$(nproc)" --load-average="$(nproc)" --verbose "${1}"
 }
 
 build() {
-  FEATURES="${FEATURES} -getbinpkg" emerge --getbinpkg=n --buildpkg=n --jobs="$(nproc)" --load-average="$(nproc)" --verbose "${1}"
+  FEATURES="${FEATURES} -getbinpkg" emerge --quiet-build=y --quiet-fail=y --getbinpkg=n --buildpkg=n --jobs="$(nproc)" --load-average="$(nproc)" --verbose "${1}"
 }
 
 print_build_log() {
   local log
-  log=$(find /var/tmp/portage -name 'build.log' 2>/dev/null | head -1)
+  # the newest failed build: with --jobs, and after earlier failures, other
+  # build dirs are left behind too
+  log=$(find /var/tmp/portage -name 'build.log' -exec grep -lZ ' \* ERROR: ' {} + 2>/dev/null | xargs -0r ls -t | head -1)
   if [ -n "${log}" ]; then
     printf '=== build.log: %s ===\n' "${log}"
-    cat "${log}"
+    tail -n 2000 "${log}"
     printf '=== end build.log ===\n'
   fi
 }
@@ -120,6 +122,7 @@ for i in ${EBUILDS}; do
     printf 'WARNING WARNING WARNING\n'
     printf '%s deps failed to build.  This is a bad sign which we are ignoring for now\n' "${i}"
     printf 'WARNING WARNING WARNING\n'
+    print_build_log
     note 'WARNING (dep build)' "${i}"
     WARNED='1'
   fi

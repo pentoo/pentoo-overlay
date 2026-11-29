@@ -85,5 +85,8 @@ jobs:
       run: git --no-pager diff --name-only --diff-filter=d HEAD^1 HEAD
     -
       name: Pentoo Build Test
+      # under the 6 hour job limit, so a build that runs too long is reported
+      # as timed out instead of only "cancelled"
+      timeout-minutes: 345
       run: |
         scripts/qa/annotated -b "Build Test" sudo docker build --progress=plain --output type=cacheonly . -f scripts/qa/Dockerfile.build

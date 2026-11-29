@@ -92,9 +92,19 @@ check "with the dependency that is masked" \
 	'net-wireless/wireless-regdb/wireless-regdb-20260903.ebuild All ebuilds that could satisfy "=dev-lang/go-9999" have been masked\..*'
 check "and annotated on the ebuild" annotates masked-dep error net-wireless/wireless-regdb/wireless-regdb-20260903.ebuild
 
-for c in graphql regdb masked-dep; do
+# The same merge with a build that fails after printing far more than
+# BuildKit's 2 MiB step log limit
+build noisy-fail 92a7d5bde \
+	'printf "src_install() { seq 500000; die \"noisy-fail dies here\"; }\n" >> net-wireless/wireless-regdb/wireless-regdb-20260903.ebuild'
+check "a build that fails fails the build test" failed_build noisy-fail
+check "and is reported as a build failure" \
+	summary_has noisy-fail 'FAILED \(build\)' net-wireless/wireless-regdb/wireless-regdb-20260903.ebuild
+check "with its die message in the log" grep -qF 'noisy-fail dies here' "${work}/noisy-fail.log"
+check "and the log isn't clipped" eval "! grep -qF 'output clipped' '${work}/noisy-fail.log'"
+
+for c in graphql regdb masked-dep noisy-fail; do
 	echo "=== ${c} summary"
-	sed -E 's/^(#[0-9]+ )?[0-9.]+ //' "${work}/${c}.log" | sed -n '/=== build test summary ===/,/=== end summary ===/{p;/=== end summary ===/q}' |
+	sed -E 's/^(#[0-9]+ )?[0-9.]+ //' "${work}/${c}.log" | sed -n '/=== build test summary ===/,/=== end summary ===/p' |
 		sed 's/^/    /'
 done
 exit "${failed}"
