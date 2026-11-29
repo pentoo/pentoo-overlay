@@ -125,6 +125,8 @@ src_test() {
 		regression/infinite_loop_cbs
 		regression/passing_a_constant_array_as_an_arg_loopvec
 		regression/infinite_loop_loopvec
+		regression/infinite_loop_with_barrier_cbs
+		regression/infinite_loop_with_barrier_loopvec
 		regression/passing_a_constant_array_as_an_arg_cbs
 
 		# Failures
