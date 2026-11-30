@@ -49,6 +49,9 @@ fi
 if [[ ${CATEGORY}/${PN} == net-analyzer/xprobe ]]; then
   export CFLAGS="${CFLAGS/-Werror=stringop-overread/}"
 fi
+if [[ ${CATEGORY}/${PN} == app-text/poppler ]]; then
+  export CXXFLAGS="${CXXFLAGS/-Werror=stringop-overread/}"
+fi
 if [[ ${CATEGORY}/${PN} == dev-qt/qtbase ]]; then
   export CXXFLAGS="${CXXFLAGS/-Werror=stringop-overread/}"
 fi
