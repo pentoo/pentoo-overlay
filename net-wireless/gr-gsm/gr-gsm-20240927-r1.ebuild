@@ -19,15 +19,14 @@ S="${WORKDIR}/${PN}-${HASH_COMMIT}"
 
 LICENSE="GPL-3"
 SLOT="0"
-# qt5 is EOF, may break at some point
-KEYWORDS="~amd64 ~x86"
+KEYWORDS="~amd64"
 IUSE="doc"
 
 #if(NOT LIBOSMOCORE_FOUND OR NOT LIBOSMOCODEC_FOUND OR NOT LIBOSMOGSM_FOUND)
 #    set(LOCAL_OSMOCOM ON)
 DEPEND="${PYTHON_DEPS}
 	$(python_gen_cond_dep 'dev-python/pybind11[${PYTHON_USEDEP}]')
-	>=net-wireless/gnuradio-3.10.0:=[qt5,network]
+	>=net-wireless/gnuradio-3.10.0:=[grc,network]
 	net-wireless/gr-osmosdr
 	dev-libs/boost:=
 	dev-libs/log4cpp:=
@@ -43,7 +42,8 @@ src_prepare() {
 	#fixme below
 	sed -i "s|\${GR_DOC_DIR}\/\${CMAKE_PROJECT_NAME}|${EPREFIX}/usr/share/doc/${PF}|g" CMakeLists.txt
 	eapply "${FILESDIR}"/652.patch
-#	eapply "${FILESDIR}"/pyqt6.patch
+	# gnuradio has no Qt 5 GUI any more
+	eapply "${FILESDIR}"/${P}-no-qt.patch
 	cmake_src_prepare
 }
 
@@ -54,6 +54,7 @@ src_configure() {
 #		-DGR_PKG_DOC_DIR="$(usex doc ${EPREFIX}/usr/share/doc/${PF})"
 		-DPYTHON_EXECUTABLE=${PYTHON}
 		-DLOCAL_OSMOCOM=ON
+		-DENABLE_GSM_LIVEMON=OFF
 	)
 	cmake_src_configure
 }
