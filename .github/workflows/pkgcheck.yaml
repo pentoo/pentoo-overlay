@@ -34,7 +34,12 @@ jobs:
         with:
           args: --net --exit error -k error,PkgMetadataXmlIndentation,DeprecatedManifestHash,UnusedInherits,-NonsolvableDepsInStable,-NonsolvableDepsInDev,-NonsolvableDepsInExp,-PotentialStable,-DeprecatedDep,-MissingUseDepDefault,UnknownProfilePackageUse,OldPackageUpdate,OldMultiMovePackageUpdate,LaggingProfileEapi,UnknownProfilePackageKeywords,-UnusedProfileDirs,UnquotedVariable,VisibleVcsPkg,NonexistentDeps,-MasterPackageClobbered,InvalidRdepend
 
-      - name: Commit pkgcheck warnings
+      # fails on any level; a check with violations left in the tree has to be excepted with -Check
+      - name: Commit pkgcheck
+        if: github.event_name != 'schedule'
         uses: pkgcore/pkgcheck-action@v1
         with:
-          args: --net --exit warning -k ,PkgMetadataXmlIndentation,-NonsolvableDepsInStable,-NonsolvableDepsInDev,-PotentialStable,-UnknownProfilePackage,-DeprecatedDep,-MissingUseDepDefault,ProfileError,ProfileWarning,UnknownProfilePackageUse,OldPackageUpdate,OldMultiMovePackageUpdate,LaggingProfileEapi,UnknownProfilePackageKeywords,-UnusedProfileDirs,EclassReservedName,VisibleVcsPkg,DeprecatedEapi,MissingRemoteId,DistutilsNonPEP517Build,OldPackageNameDep,NonexistentDeps,-MasterPackageClobbered,InvalidRdepend --commits HEAD^..${{ github.sha }}
+          args: >-
+            --net --commits HEAD^..${{ github.sha }}
+            --exit error,warning,style,info,-PotentialStable,-NonexistentDeps,-MissingRemoteId,-OldPackageUpdate,-UnknownProfilePackageUse
+            -k PkgMetadataXmlIndentation,PotentialStable,ProfileError,ProfileWarning,UnknownProfilePackageUse,OldPackageUpdate,OldMultiMovePackageUpdate,LaggingProfileEapi,UnknownProfilePackageKeywords,EclassReservedName,VisibleVcsPkg,DeprecatedEapi,MissingRemoteId,DistutilsNonPEP517Build,OldPackageNameDep,NonexistentDeps,InvalidRdepend
