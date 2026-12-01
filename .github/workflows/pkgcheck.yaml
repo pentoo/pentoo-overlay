@@ -41,5 +41,5 @@ jobs:
         with:
           args: >-
             --net --commits HEAD^..${{ github.sha }}
-            --exit error,warning,style,info,-PotentialStable,-NonexistentDeps,-MissingRemoteId,-OldPackageUpdate,-UnknownProfilePackageUse
-            -k UnknownProfilePackage,PkgMetadataXmlIndentation,PotentialStable,ProfileError,ProfileWarning,UnknownProfilePackageUse,OldPackageUpdate,OldMultiMovePackageUpdate,LaggingProfileEapi,UnknownProfilePackageKeywords,EclassReservedName,VisibleVcsPkg,DeprecatedEapi,MissingRemoteId,DistutilsNonPEP517Build,OldPackageNameDep,NonexistentDeps,InvalidRdepend
+            --exit error,warning,style,info,-PotentialStable,-NonexistentDeps,-MissingRemoteId
+            -k UnknownProfilePackage,UnusedInherits,UnquotedVariable,DeprecatedManifestHash,PkgMetadataXmlIndentation,PotentialStable,ProfileError,ProfileWarning,UnknownProfilePackageUse,OldPackageUpdate,OldMultiMovePackageUpdate,LaggingProfileEapi,UnknownProfilePackageKeywords,EclassReservedName,VisibleVcsPkg,DeprecatedEapi,MissingRemoteId,DistutilsNonPEP517Build,OldPackageNameDep,NonexistentDeps,InvalidRdepend

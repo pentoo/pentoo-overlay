@@ -3,7 +3,7 @@
 
 EAPI=8
 
-inherit go-module flag-o-matic
+inherit go-module
 
 DESCRIPTION="Simple and configurable vulnerability scanner based on YAML templates"
 HOMEPAGE="https://github.com/projectdiscovery/nuclei https://projectdiscovery.io"

@@ -24,7 +24,7 @@ RDEPEND="net-misc/lksctp-tools
 DEPEND="${RDEPEND}"
 
 src_prepare() {
-	cp ${FILESDIR}/cmake/modules/FindSRSRAN.cmake ./cmake/modules
+	cp "${FILESDIR}"/cmake/modules/FindSRSRAN.cmake ./cmake/modules
 	cmake_src_prepare
 }
 
