@@ -1,0 +1,155 @@
+#!/bin/bash
+# Check the keyring users verify this repo with, and a commit against it:
+#   no key is expired, revoked or unable to sign
+#   no key or usable subkey expires in the next 90 days
+#   the commit has a good signature from one of the keys
+# GLEP 63 problems are only warned about, and not for GitHub's key, which
+# signs the merges and doesn't follow it.  On GitHub the keys and the result
+# go to the job summary too.  Uses its own GNUPGHOME and starts no gpg daemons.
+#
+# usage: scripts/qa/verify-gpg [-k KEYRING] [-g GLEP63] [-t TIME] [COMMIT]
+#   -k KEYRING  default: pentoo-core's pentoo-keyring.asc
+#   -g GLEP63   checkout of https://github.com/projg2/glep63-check to run
+#   -t TIME     pretend it's TIME (YYYYMMDDThhmmss, UTC), for the test
+#   COMMIT      default: HEAD
+
+set -u
+
+repo=$(cd "$(dirname "$0")/../.." && pwd)
+keyring=${repo}/pentoo/pentoo-core/files/pentoo-keyring.asc
+github=968479A1AFF927E37D1A566BB5690EEEBB952194
+min_days=90
+glep63=''
+fake_time=''
+while getopts k:g:t: opt; do
+	case "${opt}" in
+		k) keyring=$(realpath "${OPTARG}") ;;
+		g) glep63=$(realpath "${OPTARG}") ;;
+		t) fake_time=${OPTARG} ;;
+		*) exit 2 ;;
+	esac
+done
+shift $((OPTIND - 1))
+commit=${1:-HEAD}
+name=${keyring#"${repo}"/}
+failed=0
+
+fail() {
+	echo "FAIL: $*"
+	failed=1
+}
+
+summary() {
+	[ -z "${GITHUB_STEP_SUMMARY:-}" ] || printf '%s\n' "$@" >> "${GITHUB_STEP_SUMMARY}"
+}
+
+GNUPGHOME=$(mktemp -d) || exit 1
+export GNUPGHOME
+trap 'rm -rf "${GNUPGHOME}"' EXIT
+echo no-autostart > "${GNUPGHOME}/gpg.conf"
+now=$(date -u +%s)
+if [ -n "${fake_time}" ]; then
+	# the ! freezes the time
+	echo "faked-system-time ${fake_time}!" >> "${GNUPGHOME}/gpg.conf"
+	now=$(date -u -d "$(sed -E 's/^(.{4})(..)(..)T(..)(..)(..)$/\1-\2-\3 \4:\5:\6/' <<< "${fake_time}")" +%s) || exit 2
+fi
+
+# gpg --keyring can't read an armored file, so import it
+gpg --batch --quiet --import "${keyring}" 2> "${GNUPGHOME}/import.log" || cat "${GNUPGHOME}/import.log"
+colons=$(gpg --batch --with-colons --list-keys 2> /dev/null)
+if ! grep -q '^pub:' <<< "${colons}"; then
+	fail "${name}: has no keys gpg can read"
+	exit 1
+fi
+
+# key id, owner and fingerprint of each key, then every key's problems
+declare -A owner
+while IFS=$'\037' read -r keyid uid; do
+	owner[${keyid}]=${uid}
+done < <(awk -F: '
+	$1 == "pub" { key = $5 }
+	$1 == "uid" && $2 != "r" && !(key in seen) { seen[key] = 1; print key "\037" $10 }' <<< "${colons}")
+
+summary '### Verify GPG: keys' '| Key | Owner | Expires | Days left | Can sign |' '| :-- | :-- | :-- | --: | :-: |'
+while IFS=: read -r type validity _ _ keyid _ expires _ _ _ _ caps _; do
+	case "${type}" in
+		pub)
+			key=${keyid}
+			who="${owner[${key}]:-no user id} (${key})"
+			sign=yes
+			case "${validity}" in
+				e) fail "${name}: ${who} has expired" ;;
+				r) fail "${name}: ${who} is revoked" ;;
+			esac
+			case "${validity}${caps}" in
+				[er]*) sign=no ;;
+				*S*) ;;
+				*)
+					sign=no
+					fail "${name}: ${who} has no usable signing key"
+					;;
+			esac
+			if [ -n "${expires}" ]; then
+				day=$(date -u -d "@${expires}" +%F)
+				summary "| ${key} | ${owner[${key}]:-} | ${day} | $(((expires - now) / 86400)) | ${sign} |"
+			else
+				summary "| ${key} | ${owner[${key}]:-} | never | | ${sign} |"
+			fi
+			what="${who}"
+			;;
+		sub) what="subkey ${keyid} of ${who}" ;;
+		*) continue ;;
+	esac
+	case "${validity}" in
+		e | r) continue ;;
+	esac
+	if [ -n "${expires}" ] && [ "$((expires - now))" -lt "$((min_days * 86400))" ]; then
+		fail "${name}: ${what} expires on $(date -u -d "@${expires}" +%F), in less than ${min_days} days"
+	fi
+done <<< "${colons}"
+gpg --batch --list-keys 2> /dev/null
+
+hash=$(git -C "${repo}" rev-parse --verify --quiet "${commit}^{commit}")
+if [ -z "${hash}" ]; then
+	fail "commit ${commit} doesn't exist"
+elif git -C "${repo}" verify-commit "${hash}"; then
+	signer=$(git -C "${repo}" verify-commit --raw "${hash}" 2>&1 | sed -n 's/^\[GNUPG:\] GOODSIG [^ ]* //p')
+	echo "ok: ${hash} is signed by ${signer}"
+	summary '' "Commit ${hash} is signed by ${signer}."
+else
+	fail "commit ${hash} has no good signature from a key in ${name}"
+	summary '' "**Commit ${hash} has no good signature from these keys.**"
+fi
+
+# one warning per key, with its problems on one line each
+warn_glep63() {
+	local key=$1 problems=$2 body=''
+	printf 'GLEP 63 warnings for %s (%s):\n%s\n' "${owner[${key}]:-}" "${key}" "${problems}"
+	summary '' "### GLEP 63 warnings for ${owner[${key}]:-} (${key})" '```' "${problems}" '```'
+	[ -n "${GITHUB_ACTIONS:-}" ] || return 0
+	body=${problems//%/%25}
+	body=${body//$'\n'/%0A}
+	printf '::warning file=%s,title=GLEP 63%%3A %s (%s)::%s\n' "${name}" "${owner[${key}]//,/ }" "${key}" "${body}"
+}
+
+if [ -n "${glep63}" ]; then
+	while read -r fpr; do
+		key=${fpr: -16}
+		out=$(PYTHONPATH=${glep63} PYTHONDONTWRITEBYTECODE=1 python3 -m glep63 -k "${fpr}" 2> "${GNUPGHOME}/glep63.log")
+		rc=$?
+		if [ "${rc}" -gt 1 ] || { [ "${rc}" = 1 ] && [ -z "${out}" ]; }; then
+			cat "${GNUPGHOME}/glep63.log"
+			fail "glep63-check failed to run on ${owner[${key}]:-} (${key})"
+			continue
+		fi
+		# an @gentoo.org address is only for Gentoo developers
+		problems=$(grep -v ' uid:nogentoo ' <<< "${out}" |
+			sed -nE 's/^[0-9A-F]+(:([0-9A-F]+|\[[^]]*\]))? \[.*\] \[[EW]\] [^ ]+ /\2\t/p' |
+			awk -F'\t' '{ print ($1 == "" ? "primary key" : $1 ~ /^\[/ ? "user id " $1 : "subkey " $1) ": " $2 }')
+		[ -z "${problems}" ] || warn_glep63 "${key}" "${problems}"
+	done < <(awk -F: -v github="${github}" '
+		$1 == "pub" { pub = 1; next }
+		$1 == "fpr" && pub { if ($10 != github) print $10; pub = 0 }' <<< "${colons}")
+fi
+
+exit "${failed}"
