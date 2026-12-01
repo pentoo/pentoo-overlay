@@ -1,0 +1,90 @@
+name: Verify GPG
+on:
+  schedule:
+    - cron: "9 * * * *"
+  push:
+    branches: [master]
+  # a merge by auto-merge starts no push run, but comes right after the PR's last required check
+  workflow_run:
+    workflows: [pkgcheck, Pentoo Visibility Check, Pentoo Build Test]
+    types: [completed]
+    branches-ignore: [master]
+  pull_request:
+    branches:
+      - master
+    paths:
+      - pentoo/pentoo-core/files/pentoo-keyring.asc
+      - scripts/qa/verify-gpg
+      - scripts/qa/test-verify-gpg.sh
+      - .github/workflows/verify-gpg.yaml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pull-requests: read
+
+jobs:
+  test:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+
+      - name: Checkout glep63-check
+        uses: actions/checkout@v7
+        with:
+          repository: projg2/glep63-check
+          ref: 53ffd9484a2019362821c4a260a8a350c08dff8e # v12
+          path: .glep63-check
+
+      - name: Shellcheck
+        run: scripts/qa/annotated Shellcheck shellcheck -f gcc scripts/qa/verify-gpg scripts/qa/test-verify-gpg.sh
+
+      - name: Test
+        run: scripts/qa/annotated "Verify GPG test" scripts/qa/test-verify-gpg.sh .glep63-check
+
+  verify-gpg:
+    if: >-
+      github.event_name != 'workflow_run' ||
+      (github.event.workflow_run.event == 'pull_request' && github.event.workflow_run.conclusion == 'success')
+    runs-on: ubuntu-latest
+    steps:
+      - name: Find the commit
+        id: commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+          PR_SHA: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          if [ "${GITHUB_EVENT_NAME}" = workflow_run ]; then
+            SHA=''
+            for _ in {1..9}; do
+              SHA=$(gh api "repos/${GITHUB_REPOSITORY}/commits/${PR_SHA}/pulls" \
+                --jq 'map(select(.merged_at and .base.ref == "master" and .head.sha == env.PR_SHA))[0].merge_commit_sha // empty' || true)
+              [ -z "${SHA}" ] || break
+              sleep 10
+            done
+            [ -n "${SHA}" ] || echo "The PR is not merged, so there is no merge to verify."
+          fi
+          echo "sha=${SHA}" >> "$GITHUB_OUTPUT"
+
+      - name: Checkout code
+        if: steps.commit.outputs.sha != ''
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ steps.commit.outputs.sha }}
+
+      - name: Checkout glep63-check
+        if: steps.commit.outputs.sha != ''
+        uses: actions/checkout@v7
+        with:
+          repository: projg2/glep63-check
+          ref: 53ffd9484a2019362821c4a260a8a350c08dff8e # v12
+          path: .glep63-check
+
+      - name: Verify GPG
+        if: steps.commit.outputs.sha != ''
+        run: scripts/qa/annotated "Verify GPG" scripts/qa/verify-gpg -g .glep63-check
