@@ -27,7 +27,7 @@ DEPEND="net-libs/libnetfilter_queue"
 BDEPEND="
 	>=dev-lang/go-1.24.11:=
 	app-arch/unzip
-	dev-libs/protobuf[protoc]
+	dev-libs/protobuf[protoc(+)]
 	dev-go/protobuf-go
 	=dev-go/protoc-gen-go-grpc-1.3.0
 "

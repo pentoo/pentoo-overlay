@@ -20,7 +20,7 @@ IUSE="lts"
 RDEPEND="
 	sys-kernel/pentoo-sources
 	lts? (
-		sys-kernel/pentoo-sources[lts]
+		sys-kernel/pentoo-sources[lts(-)]
 		!sys-kernel/pentoo-sources[-lts(-)]
 	)
 "
