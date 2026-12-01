@@ -5,6 +5,7 @@
     <email>blshkv@pentoo.org</email>
   </maintainer>
   <upstream>
+    <remote-id type="pypi">banal</remote-id>
     <remote-id type="github">frida/frida</remote-id>
   </upstream>
 </pkgmetadata>

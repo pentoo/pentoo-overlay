@@ -5,4 +5,7 @@
 		<email>email@linxon.ru</email>
 		<name>Yury Martynov</name>
 	</maintainer>
+	<upstream>
+		<remote-id type="github">thewhiteh4t/pwnedOrNot</remote-id>
+	</upstream>
 </pkgmetadata>

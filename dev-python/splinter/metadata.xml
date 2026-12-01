@@ -5,4 +5,8 @@
 		<email>unknown@pentoo.ch</email>
 		<name>Author Unknown</name>
 	</maintainer>
+	<upstream>
+		<remote-id type="github">cobrateam/splinter</remote-id>
+		<remote-id type="pypi">splinter</remote-id>
+	</upstream>
 </pkgmetadata>

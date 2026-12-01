@@ -5,4 +5,8 @@
 		<email>unknown@pentoo.ch</email>
 		<name>Author Unknown</name>
 	</maintainer>
+	<upstream>
+		<remote-id type="github">jfinkels/flask-restless</remote-id>
+		<remote-id type="pypi">Flask-Restless</remote-id>
+	</upstream>
 </pkgmetadata>

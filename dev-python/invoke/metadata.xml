@@ -9,4 +9,7 @@
 		Invoke is a Python (2.7 and 3.4+) task execution tool and library,
 		drawing inspiration from various sources to arrive at a powerful and clean feature set.
 	</longdescription>
+	<upstream>
+		<remote-id type="pypi">invoke</remote-id>
+	</upstream>
 </pkgmetadata>

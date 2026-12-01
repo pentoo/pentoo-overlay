@@ -5,4 +5,8 @@
 		<email>unknown@pentoo.ch</email>
 		<name>Author Unknown</name>
 	</maintainer>
+	<upstream>
+		<remote-id type="github">c2nes/javalang</remote-id>
+		<remote-id type="pypi">javalang</remote-id>
+	</upstream>
 </pkgmetadata>

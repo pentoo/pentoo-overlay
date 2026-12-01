@@ -8,4 +8,7 @@
 	<use>
 		<flag name="gui">Enable scangui using <pkg>x11-libs/fltk</pkg> library</flag>
 	</use>
+	<upstream>
+		<remote-id type="github">fenugrec/freediag</remote-id>
+	</upstream>
 </pkgmetadata>

@@ -5,4 +5,8 @@
 		<email>unknown@pentoo.ch</email>
 		<name>Author Unknown</name>
 	</maintainer>
+	<upstream>
+		<remote-id type="github">owtf/http-request-translator</remote-id>
+		<remote-id type="pypi">hrt</remote-id>
+	</upstream>
 </pkgmetadata>

@@ -5,4 +5,8 @@
 		<email>unknown@pentoo.ch</email>
 		<name>Author Unknown</name>
 	</maintainer>
+	<upstream>
+		<remote-id type="github">killswitch-GUI/zlib_wrapper</remote-id>
+		<remote-id type="pypi">zlib_wrapper</remote-id>
+	</upstream>
 </pkgmetadata>

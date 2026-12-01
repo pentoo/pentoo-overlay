@@ -5,4 +5,8 @@
 		<email>unknown@pentoo.ch</email>
 		<name>Author Unknown</name>
 	</maintainer>
+	<upstream>
+		<remote-id type="github">pri22296/beautifultable</remote-id>
+		<remote-id type="pypi">beautifultable</remote-id>
+	</upstream>
 </pkgmetadata>

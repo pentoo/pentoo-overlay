@@ -5,4 +5,8 @@
 		<email>unknown@pentoo.ch</email>
 		<name>Author Unknown</name>
 	</maintainer>
+	<upstream>
+		<remote-id type="github">MarioVilas/googlesearch</remote-id>
+		<remote-id type="pypi">google</remote-id>
+	</upstream>
 </pkgmetadata>
