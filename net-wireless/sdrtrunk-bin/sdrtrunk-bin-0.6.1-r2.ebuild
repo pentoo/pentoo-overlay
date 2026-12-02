@@ -14,9 +14,11 @@ else
 	SRC_URI="https://github.com/DSheirer/sdrtrunk/releases/download/v${MY_PV}/sdr-trunk-linux-x86_64-v${MY_PV}.zip"
 fi
 
-KEYWORDS="amd64 x86"
+S="${WORKDIR}/sdr-trunk-linux-x86_64-v${MY_PV}"
+
 LICENSE="GPL-3"
 SLOT="0"
+KEYWORDS="amd64 x86"
 
 RDEPEND="virtual/jre:*
 	media-libs/alsa-lib
@@ -25,8 +27,8 @@ RDEPEND="virtual/jre:*
 	media-libs/fontconfig
 	media-libs/freetype
 	media-libs/libglvnd
-	media-video/ffmpeg
-	sys-libs/zlib
+	media-video/ffmpeg-compat:7
+	virtual/zlib
 	x11-libs/cairo
 	x11-libs/gdk-pixbuf:2
 	x11-libs/gtk+:2
@@ -43,8 +45,6 @@ RDEPEND="virtual/jre:*
 DEPEND="${RDEPEND}"
 BDEPEND="app-arch/unzip"
 
-S="${WORKDIR}/sdr-trunk-linux-x86_64-v${MY_PV}"
-
 QA_PREBUILT="opt/sdrtrunk/bin/* opt/sdrtrunk/lib/*/* opt/sdrtrunk/lib/*"
 
 QA_PRESTRIPPED="opt/sdrtrunk/lib/minimal/libjvm.so"
@@ -52,6 +52,11 @@ QA_PRESTRIPPED="opt/sdrtrunk/lib/minimal/libjvm.so"
 src_install() {
 	dodir /opt/sdrtrunk/
 	cp -R * "${ED}"/opt/sdrtrunk/
+
+	# Keep only libavplugin-ffmpeg-61.so (libavcodec.so.61, provided by ffmpeg-compat:7)
+	# Remove all other bundled VLC plugin stubs with unresolvable soname dependencies
+	find "${ED}"/opt/sdrtrunk/lib -name 'libavplugin*.so' \
+		! -name 'libavplugin-ffmpeg-61.so' -delete || die
 
 	dosym "../../${EPREFIX}"/opt/sdrtrunk/bin/sdr-trunk /usr/bin/sdr-trunk
 }

@@ -22,7 +22,7 @@ BDEPEND="python? ( dev-python/setuptools )"
 
 DEPEND="
 	gnome-extra/libgsf
-	sys-libs/zlib
+	virtual/zlib
 	python? ( dev-libs/boost[python] )
 "
 RDEPEND="${DEPEND}"

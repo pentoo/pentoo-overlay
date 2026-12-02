@@ -34,7 +34,7 @@ CDEPEND="
 	dev-libs/jansson:=
 	dev-libs/openssl:=
 	sys-libs/readline:=
-	sys-libs/zlib
+	virtual/zlib
 	media-libs/gd:2=
 	bluez? ( net-wireless/bluez:= )
 	opencl? ( dev-libs/opencl-icd-loader )

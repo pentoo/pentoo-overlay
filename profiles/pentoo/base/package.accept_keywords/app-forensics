@@ -15,7 +15,6 @@ app-forensics/stegoveritas
 app-forensics/thehive
 app-forensics/volatility3
 
-app-forensics/bulk_extractor
 dev-libs/hashdb
 
 app-forensics/pcileech

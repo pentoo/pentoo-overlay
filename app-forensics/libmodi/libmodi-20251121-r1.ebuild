@@ -44,7 +44,7 @@ DEPEND="
 	dev-libs/libfvalue[nls=]
 	dev-libs/libhmac[nls=,unicode=,threads=]
 	dev-libs/libuna[nls=,unicode=]
-	sys-libs/zlib
+	virtual/zlib
 	dev-libs/openssl
 	app-arch/bzip2
 	app-arch/xz-utils

@@ -1,4 +1,4 @@
-# Copyright 1999-2024 Gentoo Authors
+# Copyright 1999-2026 Gentoo Authors
 # Distributed under the terms of the GNU General Public License v2
 
 EAPI=8
@@ -8,19 +8,16 @@ inherit autotools
 DESCRIPTION="Scans a disk image for regular expressions and other content"
 HOMEPAGE="https://github.com/simsong/bulk_extractor"
 SRC_URI="https://github.com/simsong/bulk_extractor/releases/download/v${PV}/${P}.tar.gz"
-PATCHES=(
-	"${FILESDIR}/${P}_uint32_t.patch"
-)
 
 LICENSE="GPL-2"
 SLOT="0"
 KEYWORDS="amd64 ~x86"
-RESTRICT="test"
 
 #fails to compile with ewf
 #fails to compile with exiv2
 #fails to compile without rar
 IUSE="aff doc beviewer exiv2 hashdb +rar"
+RESTRICT="test"
 
 #	ewf? ( app-forensics/libewf )
 RDEPEND="
@@ -29,7 +26,7 @@ RDEPEND="
 	dev-libs/libgcrypt:=
 	dev-libs/re2
 	exiv2? ( media-gfx/exiv2 )
-	sys-libs/zlib
+	virtual/zlib
 	hashdb? ( dev-libs/hashdb )
 	beviewer? (
 		|| ( virtual/jre:* virtual/jdk:* )
@@ -48,8 +45,9 @@ BDEPEND="
 	virtual/pkgconfig"
 
 src_prepare() {
-	eautoreconf
 	default
+	sed -i -e 's/ -Werror / /' m4/slg_gcc_all_warnings.m4 || die
+	eautoreconf
 }
 
 src_configure() {
