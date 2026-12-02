@@ -23,6 +23,7 @@ RDEPEND="
 	>=dev-python/exceptiongroup-1.2.0[${PYTHON_USEDEP}]
 	>=dev-python/glom-23.3[${PYTHON_USEDEP}]
 	>=dev-python/jsonschema-4.25.1[${PYTHON_USEDEP}]
+	<dev-python/mcp-2[${PYTHON_USEDEP}]
 	>=dev-python/mcp-1.29.0[${PYTHON_USEDEP}]
 	>=dev-python/opentelemetry-api-1.37.0[${PYTHON_USEDEP}]
 	>=dev-python/opentelemetry-sdk-1.37.0[${PYTHON_USEDEP}]
