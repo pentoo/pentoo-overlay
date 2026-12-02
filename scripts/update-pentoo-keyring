@@ -2,6 +2,7 @@
 set -exu
 zero="537C5937C779CE2772F33029A5DD1427DD11F94A"
 blshkv="3BB0530E6D96E8C6E93F2090273E3E90D1A6294F"
+blshkv_new="6E87D6FED29688EAD8987818ACBCDD0C6CCD902D"
 github="968479A1AFF927E37D1A566BB5690EEEBB952194"
 
 GNUPGHOME="$(mktemp -d)"
@@ -9,7 +10,7 @@ tmpkeyring="$(mktemp)"
 export GNUPGHOME
 export tmpkeyring
 
-gpg --no-default-keyring --keyring "${tmpkeyring}" --keyserver keyserver.ubuntu.com --recv-keys "${zero}" "${blshkv}"
+gpg --no-default-keyring --keyring "${tmpkeyring}" --keyserver keyserver.ubuntu.com --recv-keys "${zero}" "${blshkv}" "${blshkv_new}"
 
 #this key causes errors if pulls from the keyserver :-(
 curl https://github.com/web-flow.gpg | gpg --no-default-keyring --keyring "${tmpkeyring}" --import
@@ -43,7 +44,7 @@ done
 
 #trust isn't exported
 #printf "5\ny\n" | gpg --no-default-keyring --keyring "${tmpkeyring}" --command-fd 0 --edit-key "${github}" trust
-gpg --no-default-keyring --keyring "${tmpkeyring}" --armor --export "${zero}" "${blshkv}" "${github}" > ../pentoo/pentoo-core/files/pentoo-keyring.asc
+gpg --no-default-keyring --keyring "${tmpkeyring}" --armor --export "${zero}" "${blshkv}" "${blshkv_new}" "${github}" > ../pentoo/pentoo-core/files/pentoo-keyring.asc
 pkill -f "dirmngr --daemon --homedir ${GNUPGHOME}" || true
 pkill -f "gpg-agent --homedir ${GNUPGHOME}" || true
 rm -f "${tmpkeyring}"
