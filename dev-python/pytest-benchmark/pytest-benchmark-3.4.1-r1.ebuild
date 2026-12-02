@@ -19,8 +19,7 @@ RESTRICT="test" # fails
 
 RDEPEND="dev-python/pytest[${PYTHON_USEDEP}]
 	dev-python/py-cpuinfo[${PYTHON_USEDEP}]"
-BDEPEND="test? ( dev-python/aspectlib[${PYTHON_USEDEP}]
-		dev-python/elasticsearch[${PYTHON_USEDEP}]
+BDEPEND="test? ( dev-python/elasticsearch[${PYTHON_USEDEP}]
 		dev-python/pygal[${PYTHON_USEDEP}]
 		dev-python/pygal[${PYTHON_USEDEP}] )"
 
@@ -29,5 +28,4 @@ distutils_enable_tests pytest
 pkg_postinst() {
 	optfeature "integration with Elasticsearch" dev-python/elasticsearch
 	optfeature "support of histogram" dev-python/pygal dev-python/pygaljs
-	optfeature "support of aspect" dev-python/aspectlib
 }
