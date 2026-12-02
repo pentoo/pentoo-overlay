@@ -338,6 +338,7 @@ dev-python/opack2 ~amd64
 # needed by dev-python/asgi-webvav
 dev-python/httptools ~amd64
 dev-python/httpx-kerberos ~amd64
+dev-python/icecream ~amd64
 dev-python/uvloop ~amd64
 dev-python/asgi-middleware-static-file ~amd64
 dev-python/dataclass-wizard ~amd64
