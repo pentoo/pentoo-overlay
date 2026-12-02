@@ -24,7 +24,7 @@ REQUIRED_USE=${PYTHON_REQUIRED_USE}
 DEPEND="dev-embedded/sdcc[device-lib,mcs51]"
 RDEPEND="${DEPEND}
 	${PYTHON_DEPS}
-	dev-embedded/platformio[${PYTHON_SINGLE_USEDEP}]
+	dev-embedded/platformio
 	$(python_gen_cond_dep '
 		dev-python/pyusb[${PYTHON_USEDEP}]
 	')"
