@@ -337,6 +337,7 @@ dev-python/opack2 ~amd64
 # needed by dev-python/asgi-webvav
 dev-python/httptools ~amd64
 dev-python/httpx-kerberos ~amd64
+dev-python/icecream ~amd64
 dev-python/uvloop ~amd64
 dev-python/asgi-middleware-static-file ~amd64
 dev-python/dataclass-wizard ~amd64
@@ -358,7 +359,6 @@ dev-python/xonsh ~amd64
 ~dev-python/grpcio-tools-1.82.1
 
 # required by dev-python/pyghidra-mcp (argument)
-=dev-python/pyghidra-mcp-0.2*
 =dev-python/chromadb-1.5*
 =dev-python/durationpy-0.11*
 =dev-python/importlib-resources-7.1*

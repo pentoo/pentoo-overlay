@@ -7,7 +7,7 @@ PYTHON_COMPAT=( python3_{12..14} )
 #DISTUTILS_SINGLE_IMPL=1
 DISTUTILS_USE_PEP517=setuptools
 
-inherit distutils-r1
+inherit distutils-r1 optfeature
 
 DESCRIPTION="SIPVicious is a SIP security package"
 HOMEPAGE="https://github.com/EnableSecurity/sipvicious/wiki"
@@ -19,7 +19,6 @@ KEYWORDS="~amd64 ~x86"
 
 RDEPEND="
 	dev-python/dnspython[${PYTHON_USEDEP}]
-	dev-python/reportlab[${PYTHON_USEDEP}]
 "
 
 src_prepare() {
@@ -31,4 +30,8 @@ distutils_enable_tests unittest
 
 python_test() {
 	eunittest -s tests
+}
+
+pkg_postinst() {
+	optfeature "PDF export" dev-python/reportlab
 }
