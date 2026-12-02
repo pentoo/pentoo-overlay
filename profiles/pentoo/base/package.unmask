@@ -19,17 +19,12 @@ app-misc/siglo
 dev-python/gatt-python
 net-wireless/kismet-rest
 net-wireless/kismetdb
-~dev-python/pydispatcher-2.0.5
 
 dev-python/grpcio
 dev-python/grpcio-tools
-dev-python/grpcio-testing
 
 #Gentoo is correctly deprecating this but we use it so keep it a while longer
 dev-ruby/typhoeus
-
-#required by sdrtrunk-9999.ebuild
-virtual/jdk:24
 
 # Being removed from gentoo on 2026-04-18
 dev-python/dunamai

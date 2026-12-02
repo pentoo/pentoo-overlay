@@ -5,4 +5,8 @@
 		<email>unknown@pentoo.ch</email>
 		<name>Author Unknown</name>
 	</maintainer>
+	<upstream>
+		<remote-id type="github">TypeError/secure</remote-id>
+		<remote-id type="pypi">secure</remote-id>
+	</upstream>
 </pkgmetadata>

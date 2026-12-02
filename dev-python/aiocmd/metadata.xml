@@ -5,4 +5,8 @@
 		<email>unknown@pentoo.ch</email>
 		<name>Author Unknown</name>
 	</maintainer>
+	<upstream>
+		<remote-id type="github">KimiNewt/aiocmd</remote-id>
+		<remote-id type="pypi">aiocmd</remote-id>
+	</upstream>
 </pkgmetadata>

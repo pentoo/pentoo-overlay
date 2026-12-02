@@ -11,4 +11,7 @@
     low-latency access to distant machines behind a NAT you can't control or with
     a dynamic IP address.
   </longdescription>
+  <upstream>
+    <remote-id type="github">gjedeer/tuntox</remote-id>
+  </upstream>
 </pkgmetadata>

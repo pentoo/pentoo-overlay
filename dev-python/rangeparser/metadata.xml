@@ -5,4 +5,8 @@
 		<email>unknown@pentoo.ch</email>
 		<name>Author Unknown</name>
 	</maintainer>
+	<upstream>
+		<remote-id type="bitbucket">colinwarren/rangeparser</remote-id>
+		<remote-id type="pypi">RangeParser</remote-id>
+	</upstream>
 </pkgmetadata>

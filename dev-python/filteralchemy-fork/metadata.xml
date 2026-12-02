@@ -5,4 +5,8 @@
 		<email>unknown@pentoo.ch</email>
 		<name>Author Unknown</name>
 	</maintainer>
+	<upstream>
+		<remote-id type="github">infobyte/filteralchemy</remote-id>
+		<remote-id type="pypi">filteralchemy-fork</remote-id>
+	</upstream>
 </pkgmetadata>

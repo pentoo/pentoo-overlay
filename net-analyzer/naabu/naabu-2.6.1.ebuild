@@ -3,7 +3,7 @@
 
 EAPI=8
 
-inherit go-module flag-o-matic
+inherit go-module
 
 DESCRIPTION="A fast port scanner written in go with a focus on reliability and simplicity."
 HOMEPAGE="https://github.com/projectdiscovery/naabu https://projectdiscovery.io"

@@ -4,7 +4,7 @@
 EAPI=8
 
 DESCRIPTION="Mixed Packet Injector & Network Stress Testing Tool"
-HOMEPAGE="https://github.com/merces/t50"
+HOMEPAGE="https://gitlab.com/fredericopissarra/t50"
 
 HASH_COMMIT="b7f40164618fffcde749086f1a2025433deccf1c"
 SRC_URI="https://gitlab.com/fredericopissarra/t50/-/archive/v${PV}/${P}.tar.gz"

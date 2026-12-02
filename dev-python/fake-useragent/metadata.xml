@@ -5,4 +5,8 @@
 		<email>unknown@pentoo.ch</email>
 		<name>Author Unknown</name>
 	</maintainer>
+	<upstream>
+		<remote-id type="github">fake-useragent/fake-useragent</remote-id>
+		<remote-id type="pypi">fake-useragent</remote-id>
+	</upstream>
 </pkgmetadata>

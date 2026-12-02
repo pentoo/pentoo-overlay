@@ -4,7 +4,7 @@
 EAPI=8
 
 PYTHON_COMPAT=( python3_{11..14} )
-inherit flag-o-matic python-single-r1 toolchain-funcs udev
+inherit python-single-r1 toolchain-funcs udev
 
 if [ "${PV}" = "9999" ]; then
 	inherit git-r3

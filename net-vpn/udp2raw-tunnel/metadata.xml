@@ -8,4 +8,7 @@
 	<use>
 		<flag name="iptables">include support for iptables filtering</flag>
 	</use>
+	<upstream>
+		<remote-id type="github">wangyu-/udp2raw</remote-id>
+	</upstream>
 </pkgmetadata>

@@ -272,7 +272,7 @@ dev-python/apng
 <dev-python/jq-1.6 ~amd64
 =dev-python/python-socketio-5*
 =dev-python/python-engineio-4*
-=dev-python/simple-websocket-0.10*
+dev-python/simple-websocket
 dev-python/pyvnc
 dev-python/antlr4-python3-runtime
 dev-python/terminaltables3

@@ -5,4 +5,8 @@
     <email>email@linxon.ru</email>
     <name>Yury Martynov</name>
   </maintainer>
+  <upstream>
+    <remote-id type="github">eight04/pyAPNG</remote-id>
+    <remote-id type="pypi">apng</remote-id>
+  </upstream>
 </pkgmetadata>

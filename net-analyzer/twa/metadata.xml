@@ -8,4 +8,7 @@
 	<use>
 		<flag name="testssl">Install <pkg>net-analyzer/testssl</pkg> to check TLS/SSL cipher</flag>
 	</use>
+	<upstream>
+		<remote-id type="github">trailofbits/twa</remote-id>
+	</upstream>
 </pkgmetadata>

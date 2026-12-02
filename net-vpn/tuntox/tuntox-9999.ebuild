@@ -23,7 +23,7 @@ SLOT="0"
 IUSE="systemd"
 
 RDEPEND="
-	dev-libs/libevent:=[threads]
+	dev-libs/libevent:=[threads(+)]
 	net-libs/tox"
 
 DEPEND="${RDEPEND}"
