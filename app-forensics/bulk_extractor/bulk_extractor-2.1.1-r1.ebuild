@@ -29,7 +29,7 @@ RDEPEND="
 	dev-libs/libgcrypt:=
 	dev-libs/re2
 	exiv2? ( media-gfx/exiv2 )
-	sys-libs/zlib
+	virtual/zlib
 	hashdb? ( dev-libs/hashdb )
 	beviewer? (
 		|| ( virtual/jre:* virtual/jdk:* )

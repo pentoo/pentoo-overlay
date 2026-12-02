@@ -14,7 +14,7 @@ IUSE="debug static shared profiling"
 
 DEPEND="
 	gnome-extra/libgsf
-	sys-libs/zlib
+	virtual/zlib
 "
 #	python? ( dev-libs/boost[python] )
 RDEPEND="${DEPEND}"

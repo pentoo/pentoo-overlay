@@ -4,7 +4,7 @@
 EAPI=8
 
 PYTHON_COMPAT=( python3_{11..14} )
-inherit python-single-r1 toolchain-funcs udev
+inherit flag-o-matic python-single-r1 toolchain-funcs udev
 
 if [ "${PV}" = "9999" ]; then
 	inherit git-r3
@@ -25,7 +25,7 @@ HOMEPAGE="https://github.com/RfidResearchGroup/proxmark3"
 
 LICENSE="GPL-3+"
 SLOT="0"
-IUSE="+bluez +firmware opencl qt"
+IUSE="+bluez +firmware opencl +qt"
 
 CDEPEND="
 	${PYTHON_DEPS}
@@ -34,7 +34,7 @@ CDEPEND="
 	dev-libs/jansson:=
 	dev-libs/openssl:=
 	sys-libs/readline:=
-	sys-libs/zlib
+	virtual/zlib
 	media-libs/gd:2=
 	bluez? ( net-wireless/bluez:= )
 	opencl? ( dev-libs/opencl-icd-loader )
@@ -82,6 +82,7 @@ QA_FLAGS_IGNORED="usr/share/proxmark3/firmware/bootrom.elf
 		usr/share/proxmark3/firmware/PM3GENERIC_HFAVEFUL.elf
 		usr/share/proxmark3/firmware/PM3GENERIC_HFCRAFTBYTE.elf
 		usr/share/proxmark3/firmware/PM3GENERIC_HFDOEGOX_AUTH0.elf
+		usr/share/proxmark3/firmware/PM3GENERIC_HFDOEGOX_COMMIT.elf
 		usr/share/proxmark3/firmware/PM3GENERIC_HFEMVPNG.elf
 		usr/share/proxmark3/firmware/PM3GENERIC_HFLEGIC.elf
 		usr/share/proxmark3/firmware/PM3GENERIC_HFMATTYRUN.elf
@@ -117,6 +118,7 @@ QA_FLAGS_IGNORED="usr/share/proxmark3/firmware/bootrom.elf
 		usr/share/proxmark3/firmware/PM3RDV4_HFCOLIN.elf
 		usr/share/proxmark3/firmware/PM3RDV4_HFCRAFTBYTE.elf
 		usr/share/proxmark3/firmware/PM3RDV4_HFDOEGOX_AUTH0.elf
+		usr/share/proxmark3/firmware/PM3RDV4_HFDOEGOX_COMMIT.elf
 		usr/share/proxmark3/firmware/PM3RDV4_HFEMVPNG.elf
 		usr/share/proxmark3/firmware/PM3RDV4_HFICECLASS.elf
 		usr/share/proxmark3/firmware/PM3RDV4_HFLEGIC.elf
@@ -157,9 +159,11 @@ QA_FLAGS_IGNORED="usr/share/proxmark3/firmware/bootrom.elf
 		usr/share/proxmark3/firmware/PM3RDV4_BTADDON_HFCOLIN.elf
 		usr/share/proxmark3/firmware/PM3RDV4_BTADDON_HFCRAFTBYTE.elf
 		usr/share/proxmark3/firmware/PM3RDV4_BTADDON_HFDOEGOX_AUTH0.elf
+		usr/share/proxmark3/firmware/PM3RDV4_BTADDON_HFDOEGOX_COMMIT.elf
 		usr/share/proxmark3/firmware/PM3RDV4_BTADDON_HFEMVPNG.elf
 		usr/share/proxmark3/firmware/PM3RDV4_BTADDON_HFICECLASS.elf
 		usr/share/proxmark3/firmware/PM3RDV4_BTADDON_HFLEGIC.elf
+		usr/share/proxmark3/firmware/PM3RDV4_BTADDON_HFLEGIC_RDV4.elf
 		usr/share/proxmark3/firmware/PM3RDV4_BTADDON_HFLEGICSIM.elf
 		usr/share/proxmark3/firmware/PM3RDV4_BTADDON_HFMATTYRUN.elf
 		usr/share/proxmark3/firmware/PM3RDV4_BTADDON_HFMFCSIM.elf
@@ -169,10 +173,11 @@ QA_FLAGS_IGNORED="usr/share/proxmark3/firmware/bootrom.elf
 		usr/share/proxmark3/firmware/PM3RDV4_BTADDON_HFTMUDFORD.elf
 		usr/share/proxmark3/firmware/PM3RDV4_BTADDON_HFUNISNIFF.elf
 		usr/share/proxmark3/firmware/PM3RDV4_BTADDON_HFYOUNG.elf
+		usr/share/proxmark3/firmware/PM3RDV4_HFLEGIC_RDV4.elf
 "
 QA_PRESTRIPPED="${QA_FLAGS_IGNORED}"
 
-PATCHES=( "${FILESDIR}"/${P}-skipuv.patch )
+PATCHES=( "${FILESDIR}/${P}-gcc15.patch" )
 
 src_prepare(){
 	default
@@ -185,6 +190,7 @@ src_compile(){
 	#verbose
 	export V=1
 	#common flags
+	append-cflags $(test-flags-CC -fPIC)
 	EMAKE_COMMON=CC="$(tc-getCC)" DEFCFLAGS="${CFLAGS}" MYCFLAGS="${CFLAGS}"
 	EMAKE_COMMON+= MYCXXFLAGS="${CXXFLAGS}" MYLDFLAGS="${LDFLAGS}"
 	if use bluez; then
@@ -216,7 +222,7 @@ src_compile(){
 		emake clean
 	fi
 	# If we wanted firmware we built it in USE=firmware
-	sed -i 's#bootrom/% armsrc/% recovery/%##' Makefile || die
+	sed -i 's#bootrom armsrc##' Makefile || die
 	emake ${EMAKE_COMMON} all hitag2crack
 }
 
