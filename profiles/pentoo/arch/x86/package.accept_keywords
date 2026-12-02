@@ -48,7 +48,6 @@ dev-ruby/rcairo amd64
 dev-ruby/recog amd64
 ~dev-python/pyscard-1.9.5 amd64
 dev-ruby/ruby-progressbar amd64
-net-analyzer/metasploit:4.14 amd64
 ~dev-ruby/addressable-2.5.1 amd64
 ~dev-ruby/public_suffix-2.0.5 amd64
 ~dev-ruby/filesize-0.1.1 amd64
