@@ -10,7 +10,7 @@
 sci-libs/mkl
 
 #https://github.com/intoolswetrust/jd-cli/issues/81
->dev-java/jcommander-1.32
+>dev-java/jcommander-1.32-r1
 
 # wpe patch is not ready yet
 >=net-wireless/hostapd-2.11
