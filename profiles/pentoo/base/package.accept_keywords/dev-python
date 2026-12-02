@@ -359,7 +359,6 @@ dev-python/xonsh ~amd64
 ~dev-python/grpcio-tools-1.82.1
 
 # required by dev-python/pyghidra-mcp (argument)
-=dev-python/pyghidra-mcp-0.2*
 =dev-python/chromadb-1.5*
 =dev-python/durationpy-0.11*
 =dev-python/importlib-resources-7.1*
