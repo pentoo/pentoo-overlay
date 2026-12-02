@@ -24,7 +24,6 @@ IGNORE_PACKAGES = {
     'www-apps/arachni',
     'app-misc/dradis',
     'dev-libs/openssl-chacha',
-    'net-wireless/crda',
     'net-wireless/hostapd',
     'net-wireless/rtl8812au',
     'net-wireless/wireless-regdb',

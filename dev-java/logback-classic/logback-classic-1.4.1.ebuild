@@ -47,7 +47,7 @@ CP_DEPEND="
 # test? junit:junit:4.13.1 -> >=dev-java/junit-4.13.2:4
 # test? org.apache.felix:org.apache.felix.main:5.6.10 -> >=dev-java/felix-main-7.0.5:0
 # test? org.assertj:assertj-core:1.7.1 -> >=dev-java/assertj-core-2.3.0:2
-# test? org.dom4j:dom4j:2.0.3 -> >=dev-java/dom4j-2.1.3:1
+# test? org.dom4j:dom4j:2.0.3 -> >=dev-java/dom4j-2.1.3:0
 # test? org.mockito:mockito-core:4.3.0 -> >=dev-java/mockito-4.8.0:4
 # test? org.slf4j:jul-to-slf4j:2.0.1 -> >=dev-java/jul-to-slf4j-2.0.3:0
 # test? org.slf4j:log4j-over-slf4j:2.0.1 -> >=dev-java/log4j-over-slf4j-2.0.3:0
@@ -59,7 +59,7 @@ DEPEND="
 	dev-java/jakarta-servlet-api:6
 	test? (
 		dev-java/assertj-core:3
-		dev-java/dom4j:1
+		dev-java/dom4j:0
 		dev-java/felix-main:0
 		dev-java/greenmail:2
 		dev-java/jul-to-slf4j:0
@@ -128,8 +128,8 @@ JAVA_TEST_EXCLUDES=(
 )
 
 src_test() {
-	# Tests need dom4j:1 on classpath but without dependencies:
-	JAVA_GENTOO_CLASSPATH_EXTRA="$(java-pkg_getjars --build-only dom4j-1)"
+	# Tests need dom4j on classpath but without dependencies:
+	JAVA_GENTOO_CLASSPATH_EXTRA="$(java-pkg_getjars --build-only dom4j)"
 
 	# package ch.qos.logback.core.contention does not exist
 	JAVA_GENTOO_CLASSPATH_EXTRA+=":../logback-core/src/test/java/"

@@ -39,8 +39,6 @@ net-analyzer/wpscan
 net-analyzer/xplico
 net-analyzer/xsstrike
 
-net-analyzer/GyoiThon **
-
 #OpenVAS
 net-analyzer/ospd-openvas
 net-analyzer/ospd
