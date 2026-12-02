@@ -14,9 +14,11 @@ else
 	SRC_URI="https://github.com/DSheirer/sdrtrunk/releases/download/v${MY_PV}/sdr-trunk-linux-x86_64-v${MY_PV}.zip"
 fi
 
-KEYWORDS="~amd64 ~x86"
+S="${WORKDIR}/sdr-trunk-linux-x86_64-v${MY_PV}"
+
 LICENSE="GPL-3"
 SLOT="0"
+KEYWORDS="amd64 x86"
 
 RDEPEND="virtual/jre:*
 	media-libs/alsa-lib
@@ -42,8 +44,6 @@ RDEPEND="virtual/jre:*
 "
 DEPEND="${RDEPEND}"
 BDEPEND="app-arch/unzip"
-
-S="${WORKDIR}/sdr-trunk-linux-x86_64-v${MY_PV}"
 
 QA_PREBUILT="opt/sdrtrunk/bin/* opt/sdrtrunk/lib/*/* opt/sdrtrunk/lib/*"
 
