@@ -1,9 +1,9 @@
-# Copyright 1999-2024 Gentoo Authors
+# Copyright 1999-2026 Gentoo Authors
 # Distributed under the terms of the GNU General Public License v2
 
 EAPI=8
 
-inherit cmake
+inherit cmake flag-o-matic
 
 DESCRIPTION="edb is a cross platform x86/x86-64 debugger, inspired by Ollydbg"
 HOMEPAGE="https://github.com/eteran/edb-debugger"
@@ -24,33 +24,24 @@ IUSE="graphviz"
 
 RDEPEND="dev-libs/capstone:=
 	dev-libs/double-conversion:=
-	dev-qt/qtconcurrent:5
-	dev-qt/qtcore:5
-	dev-qt/qtgui:5
-	dev-qt/qtnetwork:5
-	dev-qt/qtsvg:5
-	dev-qt/qtwidgets:5
-	dev-qt/qtxml:5
-	dev-qt/qtxmlpatterns:5
+	dev-qt/qtbase:6[concurrent,gui,network,widgets,xml]
+	dev-qt/qtsvg:6
 	graphviz? ( media-gfx/graphviz )"
-DEPEND="dev-libs/boost
-	${RDEPEND}"
-BDEPEND="virtual/pkgconfig"
-
-PATCHES=(
-	"${FILESDIR}"/${P}-gcc12.patch
-	"${FILESDIR}"/${PN}-1.3.0-capstone-5.patch
-	"${FILESDIR}"/${PN}-1.3.0-gcc13.patch
-)
+DEPEND="${RDEPEND}"
+BDEPEND="dev-qt/qttools:6[linguist]
+	virtual/pkgconfig"
 
 src_prepare() {
-	# Make the desktop's entries somewhat better
-	sed -i -e 's/GenericName=edb debugger/GenericName=Evan\x27s Debugger/' edb.desktop || die
-	sed -i -e 's/Comment=edb debugger/Comment=edb is a cross platform x86\/x86-64 debugger/' edb.desktop || die
-
 	if ! use graphviz; then
 		sed -i -e '/pkg_check_modules(GRAPHVIZ/d' CMakeLists.txt || die
 	fi
 
 	cmake_src_prepare
+}
+
+src_configure() {
+	# capstone 6 only has the CS_ARCH_ARM64 names edb uses with this
+	append-cppflags -DCAPSTONE_AARCH64_COMPAT_HEADER
+
+	cmake_src_configure
 }
