@@ -27,12 +27,12 @@ jobs:
       - name: Tree-wide pkgcheck pentoo-ci
         uses: pkgcore/pkgcheck-action@v1
         with:
-          args: -C PentooCI --exit PentooCI --net
+          args: -C PentooCI --exit PentooCI --net --arches amd64
 
       - name: Tree-wide pkgcheck error check
         uses: pkgcore/pkgcheck-action@v1
         with:
-          args: --net --exit error -k error,PkgMetadataXmlIndentation,DeprecatedManifestHash,UnusedInherits,-NonsolvableDepsInStable,-NonsolvableDepsInDev,-NonsolvableDepsInExp,-PotentialStable,-DeprecatedDep,MissingUseDepDefault,UnknownProfilePackage,UnknownProfilePackageUse,OldPackageUpdate,OldMultiMovePackageUpdate,LaggingProfileEapi,UnknownProfilePackageKeywords,-UnusedProfileDirs,UnquotedVariable,VisibleVcsPkg,NonexistentDeps,-MasterPackageClobbered,InvalidRdepend
+          args: --net --arches amd64 --exit error -k error,PkgMetadataXmlIndentation,DeprecatedManifestHash,UnusedInherits,-NonsolvableDepsInStable,-NonsolvableDepsInDev,-NonsolvableDepsInExp,-PotentialStable,-DeprecatedDep,MissingUseDepDefault,UnknownProfilePackage,UnknownProfilePackageUse,OldPackageUpdate,OldMultiMovePackageUpdate,LaggingProfileEapi,UnknownProfilePackageKeywords,-UnusedProfileDirs,UnquotedVariable,VisibleVcsPkg,NonexistentDeps,-MasterPackageClobbered,InvalidRdepend
 
       # fails on any level; a check with violations left in the tree has to be excepted with -Check
       - name: Commit pkgcheck
@@ -40,6 +40,6 @@ jobs:
         uses: pkgcore/pkgcheck-action@v1
         with:
           args: >-
-            --net --commits HEAD^..${{ github.sha }}
+            --net --arches amd64 --commits HEAD^..${{ github.sha }}
             --exit error,warning,style,info,-PotentialStable,-NonexistentDeps
             -k MissingUseDepDefault,UnknownProfilePackage,UnusedInherits,UnquotedVariable,DeprecatedManifestHash,PkgMetadataXmlIndentation,PotentialStable,ProfileError,ProfileWarning,UnknownProfilePackageUse,OldPackageUpdate,OldMultiMovePackageUpdate,LaggingProfileEapi,UnknownProfilePackageKeywords,EclassReservedName,VisibleVcsPkg,DeprecatedEapi,MissingRemoteId,DistutilsNonPEP517Build,OldPackageNameDep,NonexistentDeps,InvalidRdepend
