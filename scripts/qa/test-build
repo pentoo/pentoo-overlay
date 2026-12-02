@@ -32,8 +32,9 @@ build() {
 print_build_log() {
   local log
   # the newest failed build: with --jobs, and after earlier failures, other
-  # build dirs are left behind too
-  log=$(find /var/tmp/portage -name 'build.log' -exec grep -lZ ' \* ERROR: ' {} + 2>/dev/null | xargs -0r ls -t | head -1)
+  # build dirs are left behind too.  The die line's "*" may be wrapped in
+  # color codes, so only the text after it is matched.
+  log=$(find /var/tmp/portage -name 'build.log' -exec grep -lZE 'ERROR: [^ ]+ failed \(' {} + 2>/dev/null | xargs -0r ls -t | head -1)
   if [ -n "${log}" ]; then
     printf '=== build.log: %s ===\n' "${log}"
     tail -n 2000 "${log}"
