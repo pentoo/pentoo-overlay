@@ -55,6 +55,11 @@ failed_build() {
 passed_build() {
 	[ "$(cat "${work}/$1.rc")" = 0 ]
 }
+# $1: case, $2: text the printed build.log must contain.  Not grep -q: it
+# quits early, and with pipefail sed's SIGPIPE then fails the check.
+build_log_has() {
+	sed -n '/=== build.log: /,/=== end build.log ===/p' "${work}/$1.log" | grep -F "$2" > /dev/null
+}
 # $1: case, $2: package-version
 tests_enabled() {
 	grep -qE "\] +${2//./\\.}::pentoo .* USE=\"([^\"]* )?test\*?[ \"]" "${work}/$1.log"
@@ -100,6 +105,7 @@ check "a build that fails fails the build test" failed_build noisy-fail
 check "and is reported as a build failure" \
 	summary_has noisy-fail 'FAILED \(build\)' net-wireless/wireless-regdb/wireless-regdb-20260903.ebuild
 check "with its die message in the log" grep -qF 'noisy-fail dies here' "${work}/noisy-fail.log"
+check "and its build.log is printed with the die message" build_log_has noisy-fail 'noisy-fail dies here'
 check "and the log isn't clipped" eval "! grep -qF 'output clipped' '${work}/noisy-fail.log'"
 
 for c in graphql regdb masked-dep noisy-fail; do
