@@ -46,7 +46,7 @@ PDEPEND="
 			net-analyzer/nmap
 			net-analyzer/netcat
 			net-analyzer/tcpdump
-			net-dns/bind-tools
+			net-dns/bind
 			net-misc/autossh
 			net-misc/ntpsec
 			net-wireless/aircrack-ng
