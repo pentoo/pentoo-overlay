@@ -12,12 +12,12 @@ SRC_URI="https://github.com/simsong/bulk_extractor/releases/download/v${PV}/${P}
 LICENSE="GPL-2"
 SLOT="0"
 KEYWORDS="~amd64 ~x86"
-RESTRICT="test"
 
 #fails to compile with ewf
 #fails to compile with exiv2
 #fails to compile without rar
 IUSE="aff doc beviewer exiv2 hashdb +rar"
+RESTRICT="test"
 
 #	ewf? ( app-forensics/libewf )
 RDEPEND="
@@ -26,7 +26,7 @@ RDEPEND="
 	dev-libs/libgcrypt:=
 	dev-libs/re2
 	exiv2? ( media-gfx/exiv2 )
-	sys-libs/zlib
+	virtual/zlib
 	hashdb? ( dev-libs/hashdb )
 	beviewer? (
 		|| ( virtual/jre:* virtual/jdk:* )
@@ -45,8 +45,9 @@ BDEPEND="
 	virtual/pkgconfig"
 
 src_prepare() {
-	eautoreconf
 	default
+	sed -i -e 's/ -Werror / /' m4/slg_gcc_all_warnings.m4 || die
+	eautoreconf
 }
 
 src_configure() {
