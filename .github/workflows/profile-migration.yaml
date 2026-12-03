@@ -1,0 +1,46 @@
+name: Profile migration
+on:
+  pull_request:
+    branches:
+      - master
+    paths:
+      - scripts/pentoo-updater.sh
+      - scripts/qa/test-profile-migration.sh
+      - profiles/profiles.desc
+      - profiles/pentoo/hardened/**
+      - .github/workflows/profile-migration.yaml
+  push:
+    branches: [master]
+    paths:
+      - scripts/pentoo-updater.sh
+      - scripts/qa/test-profile-migration.sh
+      - profiles/profiles.desc
+      - profiles/pentoo/hardened/**
+      - .github/workflows/profile-migration.yaml
+
+permissions:
+  contents: read
+
+jobs:
+  profile-migration:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: amd64
+            image: --platform linux/amd64 gentoo/stage3
+          - arch: x86
+            image: --platform linux/386 gentoo/stage3:i686-hardened-openrc
+    name: profile-migration (${{ matrix.arch }})
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+
+      - name: Shellcheck
+        run: scripts/qa/annotated Shellcheck shellcheck -f gcc -e SC1091 scripts/pentoo-updater.sh scripts/qa/test-profile-migration.sh
+
+      - name: Test in a ${{ matrix.arch }} stage3 container
+        run: |
+          docker create --name portage gentoo/portage
+          scripts/qa/annotated "Profile migration test (${{ matrix.arch }})" docker run --rm --volumes-from portage -v "$PWD":/var/db/repos/pentoo:ro ${{ matrix.image }} /var/db/repos/pentoo/scripts/qa/test-profile-migration.sh

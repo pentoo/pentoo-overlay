@@ -58,12 +58,12 @@ setup_env() {
     if [ "${clst_subarch}" = "amd64" ]; then
       ARCH="amd64"
       ARCHY="x86_64"
-      PROFILE_ARCH="amd64_r1"
+      PROFILE_ARCH="amd64/23.0/split-usr"
       KERN_ARCH="x86"
     elif [ "${clst_subarch}" = "pentium-m" ]; then
       ARCH="x86"
       ARCHY="x86"
-      PROFILE_ARCH="x86"
+      PROFILE_ARCH="x86/23.0/i686/split-usr"
       KERN_ARCH="x86"
     fi
   else
@@ -71,12 +71,12 @@ setup_env() {
     if [ "${arch}" = "i686" ]; then
       ARCH="x86"
       ARCHY="x86"
-      PROFILE_ARCH="x86"
+      PROFILE_ARCH="x86/23.0/i686/split-usr"
       KERN_ARCH="x86"
     elif [ "${arch}" = "x86_64" ]; then
       ARCH="amd64"
       ARCHY="x86_64"
-      PROFILE_ARCH="amd64_r1"
+      PROFILE_ARCH="amd64/23.0/split-usr"
       KERN_ARCH="x86"
     fi
   fi
@@ -149,8 +149,17 @@ set_ruby() {
 }
 
 check_profile () {
+  case "$(readlink /lib)" in
+    lib64|/lib64)
+      printf "This system still has the 17.0 /lib -> lib64 layout, which is no longer supported.\n"
+      printf "Migrate it with app-portage/unsymlink-lib first, see\n"
+      printf "https://www.gentoo.org/support/news-items/2019-06-05-amd64-17-1-profiles-are-now-stable.html\n"
+      exit 1
+      ;;
+  esac
+  migrate_profile_23 || export WE_FAILED=1
   if [ -L "/etc/portage/make.profile" ]; then
-    if [ ! -e "/etc/portage/make.profile" ] || [ -n "${1}" ]; then
+    if [ ! -e "/etc/portage/make.profile" ]; then
       failure="0"
       #profile is broken, read the symlink then try to reset it back to what it should be
       printf "Your profile needs to be reset, attempting repair...\n"
@@ -184,76 +193,47 @@ check_profile () {
       fi
     fi
   fi
-
-  # profile migration routine for amd64 17.0->17.1
-  if [ "${ARCH}" = "amd64" ]; then
-    if [ -L "/lib" ] || [ -e "/lib32" ] || [ -e "/usr/lib32" ]; then
-      migrate_profile || export WE_FAILED=1
-    fi
-  fi
 }
 
-migrate_profile() {
-  if [ -L "/lib" ] && [ "${ARCH}" = "amd64" ]; then
-    #gentoo has deprecated the 17.0 symlink lib profile for amd64, so let's migrate too
-    if ! portageq has_version / unsymlink-lib; then
-      emerge -1 app-portage/unsymlink-lib
-    fi
-    if ! portageq has_version / unsymlink-lib; then
-      emerge -1 app-portage/unsymlink-lib
-    fi
-    if ! portageq has_version / unsymlink-lib; then
-      emerge -1 app-portage/unsymlink-lib
-    fi
-    if ! portageq has_version / unsymlink-lib; then
-      export WE_FAILED=1
-      return 1
-    fi
-    unsymlink-lib --analyze || exit 1
-    unsymlink-lib --migrate || exit 1
-    unsymlink-lib --finish || exit 1
-    if readlink /etc/portage/make.profile | grep -qE 'pentoo/hardened/linux/amd64$|pentoo/hardened/linux/amd64/'; then
-      check_profile force
-    fi
+migrate_profile_23() {
+  local profile new
+  profile="$(readlink /etc/portage/make.profile)"
+  profile="${profile%/}"
+  case "${profile}" in
+    */pentoo/hardened/linux/amd64_r1|*/pentoo/hardened/linux/amd64_r1/*)
+      new="pentoo/hardened/linux/amd64/23.0/split-usr${profile##*/amd64_r1}" ;;
+    */pentoo/hardened/linux/x86|*/pentoo/hardened/linux/x86/binary)
+      new="pentoo/hardened/linux/x86/23.0/i686/split-usr" ;;
+    */pentoo/hardened/linux/x86/bleeding_edge)
+      new="pentoo/hardened/linux/x86/23.0/i686/split-usr/bleeding_edge" ;;
+    *) return 0 ;;
+  esac
+  #an unsynced repo may not have it yet, the check after the sync switches then
+  [ -d "$(portageq get_repo_path / pentoo)/profiles/${new}" ] || return 0
+  printf "Your profile is deprecated, switching to %s\n" "pentoo:${new}"
+  if ! eselect profile set "pentoo:${new}"; then
+    printf "Failed to set the profile, run \"eselect profile set pentoo:%s\"\n" "${new}"
+    return 1
   fi
-  if [ -L "/lib32" ] || [ -L "/usr/lib32" ]; then
-    rebuild_lib32
-    rebuild_lib32 || export WE_FAILED=1
-  fi
-  if [ -L "/lib32" ] && ! qfile /lib32 > /dev/null 2>&1; then
-    rm -rf "/lib32"
-  fi
-  if [ -L "/usr/lib32" ] && ! qfile /usr/lib32 > /dev/null 2>&1; then
-    rm -rf "/usr/lib32"
-  fi
-  return 0
+  case "${new}" in
+    */binary) ;;
+    *)
+      PROFILE_REBUILD=1
+      printf "This profile has no binary packages, see the end of this run for the rebuild you need to do.\n"
+      ;;
+  esac
 }
 
-rebuild_lib32() {
-  REBUILD_DIRS=""
-  if [ -L "/lib32" ]; then
-    REBUILD_DIRS="/lib32"
-  fi
-  if [ -L "/usr/lib32" ]; then
-    REBUILD_DIRS="${REBUILD_DIRS} /usr/lib32"
-  fi
-  if ls /usr/lib/llvm/*/lib32 > /dev/null 2>&1; then
-    REBUILD_DIRS="${REBUILD_DIRS} /usr/lib/llvm/*/lib32"
-  fi
-  if [ -n "${REBUILD_DIRS}" ]; then
-    if [ -n "${clst_target}" ]; then
-      # we want splitting, disabling check
-      # shellcheck disable=2086
-      emerge -1v --deep --usepkg=n --buildpkg=y ${REBUILD_DIRS}
-    else
-      # we want splitting, disabling check
-      # shellcheck disable=2086
-      emerge -1v --deep ${REBUILD_DIRS}
-    fi
-    return $?
-  else
-    return 0
-  fi
+print_rebuild_notice() {
+  printf "\nYour profile was switched to a 23.0 profile without binary packages. Rebuild the\n"
+  printf "toolchain, then everything else, as Gentoo's 23.0 news item describes:\n"
+  printf "  emerge --oneshot sys-devel/binutils\n"
+  printf "  emerge --oneshot --nodeps sys-devel/gcc\n"
+  printf "  emerge --oneshot sys-libs/glibc\n"
+  printf "  env-update && . /etc/profile\n"
+  printf "  emerge --oneshot dev-build/libtool\n"
+  printf "  emerge --emptytree @world\n"
+  printf "See https://www.gentoo.org/support/news-items/2024-03-22-new-23-profiles.html\n\n"
 }
 
 update_kernel() {
@@ -872,6 +852,10 @@ fi
 # Warn users who have way too many modules
 if [ "$(find /lib/modules/ -mindepth 1 -maxdepth 1 -type d | grep -c '/lib/modules/')" -gt 2 ]; then
   printf 'Found more than two sets of kernel modules, you may wish to manually clean out the old ones in "/lib/modules/".\n'
+fi
+
+if [ "${PROFILE_REBUILD:-0}" = "1" ]; then
+  print_rebuild_notice
 fi
 
 exit_code="0"
