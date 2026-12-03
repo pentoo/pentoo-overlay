@@ -1,0 +1,6 @@
+pentoo/hardened/linux/amd64/23.0/split-usr/bleeding_edge
+
+The 17.1 profiles are deprecated. pentoo-updater switches to the profile
+above; to switch by hand, run:
+
+	eselect profile set pentoo:pentoo/hardened/linux/amd64/23.0/split-usr/bleeding_edge
