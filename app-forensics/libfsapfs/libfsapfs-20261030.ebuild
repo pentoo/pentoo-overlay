@@ -1,4 +1,4 @@
-# Copyright 1999-2025 Gentoo Authors
+# Copyright 1999-2026 Gentoo Authors
 # Distributed under the terms of the GNU General Public License v2
 
 EAPI=8
@@ -42,11 +42,9 @@ DEPEND="
 	dev-libs/libfmos[nls=,threads=,python=]
 	dev-libs/libhmac[nls=,unicode=,threads=]
 	dev-libs/libuna[nls=,unicode=]
-	sys-libs/zlib
+	virtual/zlib
 	dev-libs/openssl
-	sys-libs/glibc
 "
-# sys-libs/glibc is for libpthread
 RDEPEND="
 	${DEPEND}
 	python? ( ${PYTHON_DEPS} )
@@ -54,10 +52,6 @@ RDEPEND="
 "
 
 src_prepare() {
-	# workaround for missing files in distribution package, see https://github.com/libyal/libfsapfs/issues/64
-	# should not be required any more in releases after 20221102
-	cp "${FILESDIR}/2022-11-pyfsapfs_test_container.py" "${WORKDIR}/${P}/tests/pyfsapfs_test_container.py"
-
 	eautoreconf
 	eapply_user
 }
