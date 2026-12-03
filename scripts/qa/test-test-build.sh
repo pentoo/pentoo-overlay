@@ -60,6 +60,13 @@ passed_build() {
 build_log_has() {
 	sed -n '/=== build.log: /,/=== end build.log ===/p' "${work}/$1.log" | grep -F "$2" > /dev/null
 }
+# $1: case, $2: ebuild, $3: its package-version.  Once $2 has failed, there
+# is a build.log printed and every one is $3's.
+own_build_logs() {
+	local headers
+	headers=$(sed 's/^#[0-9]* [0-9.]* //' "${work}/$1.log" | sed -n "\\|^$2 binpkg build FAILED\$|,\$p" | grep '^=== build.log: ' || true)
+	[ -n "${headers}" ] && ! grep -vF "/$3/" <<< "${headers}" > /dev/null
+}
 # $1: case, $2: package-version
 tests_enabled() {
 	grep -qE "\] +${2//./\\.}::pentoo .* USE=\"([^\"]* )?test\*?[ \"]" "${work}/$1.log"
@@ -108,7 +115,20 @@ check "with its die message in the log" grep -qF 'noisy-fail dies here' "${work}
 check "and its build.log is printed with the die message" build_log_has noisy-fail 'noisy-fail dies here'
 check "and the log isn't clipped" eval "! grep -qF 'output clipped' '${work}/noisy-fail.log'"
 
-for c in graphql regdb masked-dep noisy-fail; do
+# #3046 again, both ebuilds failing: the first dies, the second can't fetch
+# its source, which leaves a build.log without a die line
+# shellcheck disable=SC2016 # expanded by eval in the checkout
+build two-fail 1ab57ade5 \
+	'echo "src_install() { die \"first-fail dies here\"; }" >> dev-python/graphql-core/graphql-core-3.2.13.ebuild
+	echo "SRC_URI=\"https://127.0.0.1:9/\${P}.tar.gz\"" >> dev-python/graphql-core/graphql-core-3.3.0.ebuild
+	z=$(printf "%0128d" 0); echo "DIST graphql-core-3.3.0.tar.gz 1 BLAKE2B $z SHA512 $z" >> dev-python/graphql-core/Manifest'
+check "the first failure's build.log is printed" build_log_has two-fail 'first-fail dies here'
+check "a later failure prints only its own build.log" \
+	own_build_logs two-fail dev-python/graphql-core/graphql-core-3.3.0.ebuild graphql-core-3.3.0
+check "and both are reported as build failures" \
+	summary_has two-fail 'FAILED \(build\)' dev-python/graphql-core/graphql-core-3.3.0.ebuild
+
+for c in graphql regdb masked-dep noisy-fail two-fail; do
 	echo "=== ${c} summary"
 	sed -E 's/^(#[0-9]+ )?[0-9.]+ //' "${work}/${c}.log" | sed -n '/=== build test summary ===/,/=== end summary ===/p' |
 		sed 's/^/    /'

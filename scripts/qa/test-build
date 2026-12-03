@@ -1,4 +1,5 @@
 #!/bin/bash
+# shellcheck disable=SC2329 # emerge functions called through attempt
 set -x
 WARNED='0'
 FAILED='0'
@@ -9,6 +10,7 @@ BASE="${TEST_BUILD_BASE:-HEAD^1}"
 TESTING_KEYWORDS='amd64 ~amd64'
 EXPLAIN="$(dirname "$0")/explain-failure"
 SUMMARY=''
+MARKER=$(mktemp)
 [ -d '/etc/portage/env' ] || mkdir -p /etc/portage/env/
 printf 'FEATURES="%s test"\n' "${FEATURES}" >> /etc/portage/env/features-test
 
@@ -29,17 +31,24 @@ build() {
   FEATURES="${FEATURES} -getbinpkg" emerge --quiet-build=y --quiet-fail=y --getbinpkg=n --buildpkg=n --jobs="$(nproc)" --load-average="$(nproc)" --verbose "${1}"
 }
 
+# $@: an emerge function; marks when it started for print_build_log
+attempt() {
+  touch "${MARKER}"
+  "$@"
+}
+
 print_build_log() {
-  local log
-  # the newest failed build: with --jobs, and after earlier failures, other
-  # build dirs are left behind too.  The die line's "*" may be wrapped in
-  # color codes, so only the text after it is matched.
-  log=$(find /var/tmp/portage -name 'build.log' -exec grep -lZE 'ERROR: [^ ]+ failed \(' {} + 2>/dev/null | xargs -0r ls -t | head -1)
-  if [ -n "${log}" ]; then
+  local log found=''
+  # Only logs written since the last attempt started: earlier failures leave
+  # their build dirs behind, successful builds don't.  A fetch failure's log
+  # has no die line.
+  while IFS= read -r -d '' log; do
+    found='1'
     printf '=== build.log: %s ===\n' "${log}"
     tail -n 2000 "${log}"
     printf '=== end build.log ===\n'
-  fi
+  done < <(find /var/tmp/portage -name 'build.log' -newer "${MARKER}" -print0 2>/dev/null)
+  [ -n "${found}" ] || printf 'no build.log was written, see the emerge output above\n'
 }
 
 # $1: result, $2: ebuild, $3: optional reason
@@ -101,15 +110,15 @@ for i in ${EBUILDS}; do
     continue
   fi
   printf '%s appears to be unmasked, building deps\n' "${i}"
-  if dep_build "${test_ebuild}"; then
+  if attempt dep_build "${test_ebuild}"; then
     printf '%s deps have built, build testing\n' "${i}"
-    if binpkg_build "${test_ebuild}" "${test_package}"; then
+    if attempt binpkg_build "${test_ebuild}" "${test_package}"; then
       printf '%s binpkg build SUCCESS\n' "${i}"
       note "built${testing:+ (~amd64)}" "${i}"
     else
       printf '%s binpkg build FAILED\n' "${i}"
       print_build_log
-      if build "${test_ebuild}"; then
+      if attempt build "${test_ebuild}"; then
         printf '%s build without binpkgs SUCCESS\n' "${i}"
         note "built${testing:+ (~amd64)}" "${i}"
       else
