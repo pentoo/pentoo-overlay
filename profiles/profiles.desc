@@ -18,6 +18,9 @@ x86	pentoo/hardened/linux/x86/23.0/i486/split-usr		exp
 #23.0 merged-usr
 x86	pentoo/hardened/linux/x86/23.0/i486			exp
 
+#overlay add-on on a plain Gentoo profile
+amd64	pentoo/overlay/linux/amd64/23.0/split-usr		exp
+
 #systems
 amd64	systems/Nu						exp
 amd64	systems/default						exp
