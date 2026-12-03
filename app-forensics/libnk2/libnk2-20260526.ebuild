@@ -1,4 +1,4 @@
-# Copyright 1999-2019 Gentoo Authors
+# Copyright 1999-2026 Gentoo Authors
 # Distributed under the terms of the GNU General Public License v2
 
 EAPI=8
@@ -47,13 +47,6 @@ RDEPEND="
 "
 
 src_prepare() {
-	# workaround to fix https://github.com/libyal/libnk2/issues/3
-	eapply "${FILESDIR}/2022-11-libnk2_record_entry_include_definitions.patch"
-
-	# workaround for missing files in distribution package, see  https://github.com/libyal/libnk2/issues/4
-	# should not be required any more in releases after 20170127
-	cp "${FILESDIR}/2022-11-pynk2_test_file.py" "${WORKDIR}/${P}/tests/pynk2_test_file.py"
-
 	eautoreconf
 	eapply_user
 }
@@ -68,7 +61,6 @@ src_configure() {
 		$(use_enable debug debug-output ) \
 		$(use_enable threads multi-threading-support) \
 		$(use_enable python) \
-		$(use_enable python python3) \
 
 }
 
