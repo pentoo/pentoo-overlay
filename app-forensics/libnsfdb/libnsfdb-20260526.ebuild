@@ -1,4 +1,4 @@
-# Copyright 1999-2019 Gentoo Authors
+# Copyright 1999-2026 Gentoo Authors
 # Distributed under the terms of the GNU General Public License v2
 
 EAPI=8
@@ -39,9 +39,6 @@ RDEPEND="
 "
 
 src_prepare() {
-	# workaround for https://github.com/libyal/libnsfdb/issues/9
-	eapply "${FILESDIR}/2022-11-libnsfdb_bucket_list_include_libfcache.patch"
-
 	eautoreconf
 	eapply_user
 }
