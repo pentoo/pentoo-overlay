@@ -1,4 +1,4 @@
-# Copyright 1999-2019 Gentoo Authors
+# Copyright 1999-2026 Gentoo Authors
 # Distributed under the terms of the GNU General Public License v2
 
 EAPI=8
@@ -8,7 +8,7 @@ inherit autotools python-single-r1
 
 DESCRIPTION="Library and tools to access the Personal/Offline Folder File (PFF/OFF) format"
 HOMEPAGE="https://github.com/libyal/libpff"
-SRC_URI="https://github.com/libyal/libpff/releases/download/${PV}/${PN}-experimental-${PV}.tar.gz"
+SRC_URI="https://github.com/libyal/libpff/releases/download/${PV}/${PN}-alpha-${PV}.tar.gz"
 
 LICENSE="LGPL-3"
 SLOT="0"
@@ -42,7 +42,7 @@ DEPEND="
 	dev-libs/libfvalue[nls=]
 	dev-libs/libfwnt[nls=,threads=,python=]
 	dev-libs/libuna[nls=,unicode=]
-	sys-libs/zlib
+	virtual/zlib
 "
 RDEPEND="
 	${DEPEND}
@@ -64,7 +64,6 @@ src_configure() {
 		$(use_enable debug debug-output ) \
 		$(use_enable threads multi-threading-support) \
 		$(use_enable python) \
-		$(use_enable python python3) \
 
 }
 
