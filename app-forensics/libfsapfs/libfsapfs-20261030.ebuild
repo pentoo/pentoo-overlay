@@ -1,18 +1,18 @@
-# Copyright 1999-2024 Gentoo Authors
+# Copyright 1999-2026 Gentoo Authors
 # Distributed under the terms of the GNU General Public License v2
 
 EAPI=8
 
 PYTHON_COMPAT=( python3_{12..14} )
-inherit python-single-r1
+inherit autotools python-single-r1
 
-DESCRIPTION="Libewf is a library to access the Expert Witness Compression Format (EWF)"
-HOMEPAGE="https://github.com/libyal/libewf"
-SRC_URI="https://github.com/libyal/libewf/releases/download/${PV}/${PN}-experimental-${PV}.tar.gz"
+DESCRIPTION="Library and tools to access the Apple File System (APFS)"
+HOMEPAGE="https://github.com/libyal/libfsapfs"
+SRC_URI="https://github.com/libyal/libfsapfs/releases/download/${PV}/${PN}-experimental-${PV}.tar.gz -> ${P}.gh.tar.gz"
 
 LICENSE="LGPL-3"
 SLOT="0"
-KEYWORDS="amd64 ~arm64 x86"
+KEYWORDS="~amd64 ~arm64 ~x86"
 IUSE="nls unicode python +fuse +threads debug"
 
 REQUIRED_USE="
@@ -28,7 +28,6 @@ DEPEND="
 	app-forensics/libbfio[nls=,unicode=,threads=]
 	dev-libs/libcaes[nls=,python=]
 	dev-libs/libcdata[nls=]
-	dev-libs/libcdatetime[nls=]
 	dev-libs/libcerror[nls=]
 	dev-libs/libcfile[nls=,unicode=]
 	dev-libs/libclocale[nls=,unicode=]
@@ -40,23 +39,22 @@ DEPEND="
 	dev-libs/libfdata[nls=,threads=]
 	dev-libs/libfdatetime[nls=]
 	dev-libs/libfguid[nls=]
-	dev-libs/libfvalue[nls=]
+	dev-libs/libfmos[nls=,threads=,python=]
 	dev-libs/libhmac[nls=,unicode=,threads=]
-	app-forensics/libodraw[nls=,unicode=,threads=]
-	dev-libs/libsmdev[nls=,unicode=,threads=,python=]
-	app-forensics/libsmraw[nls=,unicode=,threads=,python=,fuse=]
 	dev-libs/libuna[nls=,unicode=]
-	sys-libs/zlib
-	app-arch/bzip2
-	sys-apps/util-linux
+	virtual/zlib
 	dev-libs/openssl
 "
-# sys-apps/util-linux is for libuuid
 RDEPEND="
 	${DEPEND}
 	python? ( ${PYTHON_DEPS} )
-	fuse? ( sys-fs/fuse:0 )
+	fuse? ( sys-fs/fuse )
 "
+
+src_prepare() {
+	eautoreconf
+	eapply_user
+}
 
 src_configure() {
 	econf \
@@ -68,13 +66,8 @@ src_configure() {
 		$(use_enable debug debug-output ) \
 		$(use_enable threads multi-threading-support) \
 		$(use_enable python) \
-		$(use_with fuse libfuse)
-}
+		$(use_with fuse libfuse) \
 
-src_test() {
-	ewarn "After running test_library.sh, the process will apparently stop running."
-	ewarn "This is due to a long-running test named test_glob.sh that may take a minute to complete."
-	default_src_test
 }
 
 src_install() {
