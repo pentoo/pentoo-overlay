@@ -1,4 +1,4 @@
-# Copyright 1999-2019 Gentoo Authors
+# Copyright 1999-2026 Gentoo Authors
 # Distributed under the terms of the GNU General Public License v2
 
 EAPI=8
@@ -6,7 +6,7 @@ EAPI=8
 PYTHON_COMPAT=( python3_{12..14} )
 inherit autotools python-single-r1
 
-DESCRIPTION="Library and tools to access the Windows Prefetch File (SCCA) format."
+DESCRIPTION="Library and tools to access the Windows Prefetch File (SCCA) format"
 HOMEPAGE="https://github.com/libyal/libscca"
 SRC_URI="https://github.com/libyal/libscca/releases/download/${PV}/${PN}-alpha-${PV}.tar.gz"
 
@@ -61,7 +61,6 @@ src_configure() {
 		$(use_enable debug debug-output ) \
 		$(use_enable threads multi-threading-support) \
 		$(use_enable python) \
-		$(use_enable python python3) \
 
 }
 
