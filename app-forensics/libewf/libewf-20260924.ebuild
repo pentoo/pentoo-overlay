@@ -1,4 +1,4 @@
-# Copyright 1999-2024 Gentoo Authors
+# Copyright 1999-2026 Gentoo Authors
 # Distributed under the terms of the GNU General Public License v2
 
 EAPI=8
@@ -46,7 +46,7 @@ DEPEND="
 	dev-libs/libsmdev[nls=,unicode=,threads=,python=]
 	app-forensics/libsmraw[nls=,unicode=,threads=,python=,fuse=]
 	dev-libs/libuna[nls=,unicode=]
-	sys-libs/zlib
+	virtual/zlib
 	app-arch/bzip2
 	sys-apps/util-linux
 	dev-libs/openssl
