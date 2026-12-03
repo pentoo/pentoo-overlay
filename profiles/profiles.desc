@@ -14,6 +14,8 @@ amd64	pentoo/hardened/linux/amd64/23.0/bleeding_edge		exp
 amd64	pentoo/hardened/linux/amd64/23.0/bootstrap		exp
 
 #23.0 based
+x86	pentoo/hardened/linux/x86/23.0/i686/split-usr		exp
+x86	pentoo/hardened/linux/x86/23.0/i686/split-usr/bleeding_edge	exp
 x86	pentoo/hardened/linux/x86/23.0/i486/split-usr		exp
 #23.0 merged-usr
 x86	pentoo/hardened/linux/x86/23.0/i486			exp
