@@ -34,7 +34,7 @@ failed=0
 mkdir -p /etc/portage/repos.conf
 printf '[pentoo]\nlocation = %s\n' "${repo}" > /etc/portage/repos.conf/pentoo.conf
 
-for f in check_profile migrate_profile_23 print_rebuild_notice setup_env; do
+for f in profile_ok try_profile check_profile migrate_profile_23 print_rebuild_notice setup_env; do
 	eval "$(sed -n "/^${f} \?() {/,/^}/p" "${updater}")"
 	declare -F "${f}" > /dev/null || {
 		echo "${f} not found in ${updater}" >&2

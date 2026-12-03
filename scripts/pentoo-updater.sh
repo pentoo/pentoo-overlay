@@ -16,9 +16,16 @@ elif [ -z "${USERID}" ]; then
 fi
 
 #this is bash specific
-exec   > >(tee -i /tmp/pentoo-updater.log)
-exec  2> >(tee -i /tmp/pentoo-updater.log >&2)
+#a run that re-executed itself after the sync already writes to the log
+if [ -z "${PENTOO_UPDATER_REEXEC:-}" ]; then
+  : > /tmp/pentoo-updater.log
+  exec   > >(tee -ia /tmp/pentoo-updater.log)
+  exec  2> >(tee -ia /tmp/pentoo-updater.log >&2)
+fi
 #end bash specific
+
+UPDATER_PATH="$(realpath "${BASH_SOURCE[0]}")"
+UPDATER_SUM="$(sha256sum < "${UPDATER_PATH}")"
 
 export WE_FAILED=0
 . /etc/profile
@@ -148,7 +155,18 @@ set_ruby() {
   return 1
 }
 
+profile_ok() {
+  [ -e /etc/portage/make.profile ] && [ -n "$(env -u ARCH portageq envvar ARCH 2> /dev/null)" ]
+}
+
+try_profile() {
+  eselect profile set "${1}" > /dev/null 2>&1 && profile_ok
+}
+
+#with "presync" a profile that can't be repaired yet only sets PROFILE_BROKEN:
+#the sync may bring the profile, or a pentoo-updater that can fix it
 check_profile () {
+  local original desired hardening binary
   case "$(readlink /lib)" in
     lib64|/lib64)
       printf "This system still has the 17.0 /lib -> lib64 layout, which is no longer supported.\n"
@@ -158,41 +176,41 @@ check_profile () {
       ;;
   esac
   migrate_profile_23 || export WE_FAILED=1
-  if [ -L "/etc/portage/make.profile" ]; then
-    if [ ! -e "/etc/portage/make.profile" ]; then
-      failure="0"
-      #profile is broken, read the symlink then try to reset it back to what it should be
-      printf "Your profile needs to be reset, attempting repair...\n"
-      desired="pentoo:$(readlink /etc/portage/make.profile | cut -d'/' -f 8-)"
-      if ! eselect profile set "${desired}"; then
-        #profile failed to set, try hard to set the right one
-        #check if we are hard
-        if gcc -v 2>&1 | grep -q Hardened; then
-          hardening="hardened"
-        else
-          hardening="default"
-        fi
-        #last check binary
-        if echo "${desired}" | grep -q binary; then
-          binary="/binary"
-        else
-          binary=""
-        fi
-        if [ "${failure}" = "0" ]; then
-          if ! eselect profile set "pentoo:pentoo/${hardening}/linux/${PROFILE_ARCH}${binary}"; then
-            failure="1"
-          fi
-        fi
-      fi
-      if [ "${failure}" = "1" ]; then
-        printf "Your profile is invalid, and we failed to automatically fix it.\n"
-        printf "Please select a profile that works with \"eselect profile list\" and \"eselect profile set ##\"\n"
-        exit 1
-      else
-        printf "Profile set successfully.\n"
-      fi
-    fi
+  if [ -d "/etc/portage/make.profile" ] && [ ! -L "/etc/portage/make.profile" ]; then
+    return 0
   fi
+  PROFILE_BROKEN=0
+  profile_ok && return 0
+  printf "Your profile needs to be reset, attempting repair...\n"
+  original="$(readlink /etc/portage/make.profile)"
+  desired="pentoo:${original##*/profiles/}"
+  if gcc -v 2>&1 | grep -q Hardened; then
+    hardening="hardened"
+  else
+    hardening="default"
+  fi
+  if [ "${desired}" != "${desired/binary/}" ]; then
+    binary="/binary"
+  else
+    binary=""
+  fi
+  if try_profile "${desired}" || try_profile "pentoo:pentoo/${hardening}/linux/${PROFILE_ARCH}${binary}"; then
+    printf "Profile set successfully.\n"
+    return 0
+  fi
+  if [ -n "${original}" ]; then
+    ln -sfn "${original}" /etc/portage/make.profile
+  else
+    rm -f /etc/portage/make.profile
+  fi
+  if [ "${1:-}" = "presync" ]; then
+    PROFILE_BROKEN=1
+    printf "Your profile can't be repaired yet, syncing the repositories first.\n"
+    return 1
+  fi
+  printf "Your profile is invalid, and we failed to automatically fix it.\n"
+  printf "Please select a profile that works with \"eselect profile list\" and \"eselect profile set ##\"\n"
+  exit 1
 }
 
 migrate_profile_23() {
@@ -401,10 +419,15 @@ do_sync() {
   fi
   portage_date="$(date --date="${portage_timestamp}" '+%Y%m%d%H%M' -u)"
   minutesDiff=$(( $(date '+%Y%m%d%H%M' -u) - portage_date ))
+  sync_repos=""
   if [ $minutesDiff -lt 60 ]
   then
-    echo "The last sync was $minutesDiff minutes ago (<1 hour), skipping"
-    return
+    if [ "${PROFILE_BROKEN:-0}" != "1" ]; then
+      echo "The last sync was $minutesDiff minutes ago (<1 hour), skipping"
+      return
+    fi
+    echo "The last sync was $minutesDiff minutes ago (<1 hour), syncing only pentoo to fix the profile"
+    sync_repos="-r pentoo"
   fi
 
   if [ -f '/etc/gitconfig' ]; then
@@ -420,7 +443,8 @@ do_sync() {
   if ! grep -q 'git@github.com:pentoo/pentoo-overlay.git' "${pentoo_repo}/.git/config"; then
     chown -R portage:portage "$(portageq get_repo_path / pentoo)"
   fi
-  if ! emaint sync; then
+  # shellcheck disable=SC2086
+  if ! emaint sync ${sync_repos}; then
     if [ -e /etc/portage/repos.conf/pentoo.conf ] && grep -q pentoo.asc /etc/portage/repos.conf/pentoo.conf; then
       printf "Pentoo repo key incorrectly defined, fixing..."
       sed -i 's#pentoo.asc#pentoo-keyring.asc#' /etc/portage/repos.conf/pentoo.conf
@@ -444,6 +468,24 @@ do_sync() {
   "${pentoo_repo}/scripts/pentoo-binrepos-conf" || printf 'Failed to write /etc/portage/binrepos.conf/pentoo-binhost.conf\n'
 }
 
+reexec_if_updated() {
+  [ -z "${PENTOO_UPDATER_REEXEC:-}" ] || return 0
+  [ -f "${UPDATER_PATH}" ] || return 0
+  [ "$(sha256sum < "${UPDATER_PATH}")" != "${UPDATER_SUM}" ] || return 0
+  printf "The sync updated pentoo-updater, running the new version.\n"
+  exec env PENTOO_UPDATER_REEXEC=1 NO_SYNC=true "${BASH:-bash}" "${UPDATER_PATH}"
+}
+
+profile_and_sync() {
+  check_profile presync
+  pre_sync_fixes
+  if [ -z "${clst_target}" ] && [ "${NO_SYNC}" != "true" ]; then
+    do_sync
+    reexec_if_updated
+  fi
+  check_profile
+}
+
 main_checks() {
   setup_env
   #if [ -z "${clst_target}" ]; then
@@ -454,14 +496,11 @@ main_checks() {
   #  fi
   #fi
   #check profile, manage repo, ensure valid python selected
-  check_profile
-  pre_sync_fixes
+  profile_and_sync
   if [ -n "${clst_target}" ]; then #we are in catalyst
     mkdir -p /var/log/portage/emerge-info/
     emerge --info > "/var/log/portage/emerge-info/emerge-info-$(date "+%Y%m%d").txt"
   else #we are on a user system
-    [ "${NO_SYNC}" = "true" ] || do_sync
-    check_profile
     if [ -d /var/db/repos/pentoo ] && [ -d /var/lib/layman/pentoo ]; then
       printf "Pentoo now manages it's overlay through portage instead of layman.\n"
       if [ -x /usr/bin/layman ]; then
