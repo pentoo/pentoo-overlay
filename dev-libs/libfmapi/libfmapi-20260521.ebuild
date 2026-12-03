@@ -1,4 +1,4 @@
-# Copyright 1999-2020 Gentoo Authors
+# Copyright 1999-2026 Gentoo Authors
 # Distributed under the terms of the GNU General Public License v2
 
 EAPI=8
@@ -30,10 +30,12 @@ DEPEND="
 "
 RDEPEND="${DEPEND}"
 
+PATCHES=( "${FILESDIR}"/${P}-lzfu-test.patch )
+
 src_prepare() {
+	default
 	#makefile was created with 1.16, let's regenerate it
 	eautoreconf
-	eapply_user
 }
 
 src_configure() {

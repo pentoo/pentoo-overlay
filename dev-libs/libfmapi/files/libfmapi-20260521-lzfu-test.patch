@@ -1,0 +1,22 @@
+Like the memcpy test before it, the memset test only works when the
+library is built without optimization: with it, and with _FORTIFY_SOURCE,
+the library never calls the test's memset.
+
+--- a/tests/fmapi_test_lzfu.c
++++ b/tests/fmapi_test_lzfu.c
+@@ -426,7 +426,6 @@
+ 		libcerror_error_free(
+ 		 &error );
+ 	}
+-#endif /* defined( OPTIMIZATION_DISABLED ) */
+ 
+ 	/* Test libfmapi_lzfu_decompress with memset failing
+ 	 */
+@@ -457,6 +456,7 @@
+ 		libcerror_error_free(
+ 		 &error );
+ 	}
++#endif /* defined( OPTIMIZATION_DISABLED ) */
+ #endif /* defined( HAVE_FMAPI_TEST_MEMORY ) */
+ 
+ 	return( 1 );
