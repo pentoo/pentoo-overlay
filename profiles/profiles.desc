@@ -19,9 +19,3 @@ x86	pentoo/hardened/linux/x86/23.0/i486/split-usr		exp
 #23.0 merged-usr
 x86	pentoo/hardened/linux/x86/23.0/i486			exp
 
-#arm	pentoo/default/linux/arm/armv7a				stable
-#arm	pentoo/default/linux/arm/armv7a/bleeding_edge		dev
-#arm	pentoo/hardened/linux/arm/armv7a			stable
-#arm	pentoo/hardened/linux/arm/armv7a/bleeding_edge		dev
-#arm	pentoo/default/linux/arm/armv6j				stable
-#arm	pentoo/default/linux/arm/armv6j/bleeding_edge		dev
