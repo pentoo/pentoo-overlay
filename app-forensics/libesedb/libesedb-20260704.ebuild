@@ -1,4 +1,4 @@
-# Copyright 1999-2019 Gentoo Authors
+# Copyright 1999-2026 Gentoo Authors
 # Distributed under the terms of the GNU General Public License v2
 
 EAPI=8
@@ -6,7 +6,7 @@ EAPI=8
 PYTHON_COMPAT=( python3_{12..14} )
 inherit autotools python-single-r1
 
-DESCRIPTION="Library and tools to access the Extensible Storage Engine Database File format."
+DESCRIPTION="Library and tools to access the Extensible Storage Engine Database File format"
 HOMEPAGE="https://github.com/libyal/libesedb"
 SRC_URI="https://github.com/libyal/libesedb/releases/download/${PV}/${PN}-experimental-${PV}.tar.gz"
 
@@ -49,9 +49,11 @@ RDEPEND="
 	python? ( ${PYTHON_DEPS} )
 "
 
+PATCHES=( "${FILESDIR}"/${P}-system-libfdata-test.patch )
+
 src_prepare() {
+	default
 	eautoreconf
-	eapply_user
 }
 
 src_configure() {
@@ -64,7 +66,6 @@ src_configure() {
 		$(use_enable debug debug-output ) \
 		$(use_enable threads multi-threading-support) \
 		$(use_enable python) \
-		$(use_enable python python3) \
 
 }
 
