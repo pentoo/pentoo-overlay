@@ -6,6 +6,7 @@ on:
     paths:
       - scripts/pentoo-updater.sh
       - scripts/qa/test-profile-migration.sh
+      - scripts/qa/test-updater-sync.sh
       - profiles/profiles.desc
       - profiles/pentoo/hardened/**
       - .github/workflows/profile-migration.yaml
@@ -14,6 +15,7 @@ on:
     paths:
       - scripts/pentoo-updater.sh
       - scripts/qa/test-profile-migration.sh
+      - scripts/qa/test-updater-sync.sh
       - profiles/profiles.desc
       - profiles/pentoo/hardened/**
       - .github/workflows/profile-migration.yaml
@@ -38,9 +40,22 @@ jobs:
         uses: actions/checkout@v7
 
       - name: Shellcheck
-        run: scripts/qa/annotated Shellcheck shellcheck -f gcc -e SC1091 scripts/pentoo-updater.sh scripts/qa/test-profile-migration.sh
+        run: scripts/qa/annotated Shellcheck shellcheck -f gcc -e SC1091 scripts/pentoo-updater.sh scripts/qa/test-profile-migration.sh scripts/qa/test-updater-sync.sh
 
       - name: Test in a ${{ matrix.arch }} stage3 container
         run: |
           docker create --name portage gentoo/portage
           scripts/qa/annotated "Profile migration test (${{ matrix.arch }})" docker run --rm --volumes-from portage -v "$PWD":/var/db/repos/pentoo:ro ${{ matrix.image }} /var/db/repos/pentoo/scripts/qa/test-profile-migration.sh
+
+  updater-sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Sync with a broken profile in pentoo-core-ci
+        run: |
+          docker create --name portage gentoo/portage
+          scripts/qa/annotated "Updater sync test" docker run --rm --volumes-from portage -v "$PWD":/src:ro pentoolinux/pentoo-core-ci /src/scripts/qa/test-updater-sync.sh
