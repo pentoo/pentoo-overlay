@@ -1,10 +1,10 @@
-# Copyright 1999-2025 Gentoo Authors
+# Copyright 1999-2026 Gentoo Authors
 # Distributed under the terms of the GNU General Public License v2
 
 EAPI=8
 
 DISTUTILS_USE_PEP517=setuptools
-PYTHON_COMPAT=( python3_{12..14} )
+PYTHON_COMPAT=( python3_{13..14} )
 inherit distutils-r1 pypi
 
 DESCRIPTION="Extract data from HTML and XML using XPath and CSS selectors"
@@ -34,6 +34,8 @@ BDEPEND="
 # be passed and not failed
 EPYTEST_DESELECT=(
 	'tests/test_xpathfuncs.py::XPathFuncsTestCase::test_set_xpathfunc'
+	# expects the XPath of cssselect < 1.6, fixed upstream in 893eb22ff
+	'tests/test_selector_csstranslator.py::UtilCss2XPathTest::test_css2xpath'
 )
 
 distutils_enable_tests pytest

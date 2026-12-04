@@ -6,6 +6,6 @@
   </maintainer>
   <upstream>
     <remote-id type="pypi">aiomultiprocess</remote-id>
-    <remote-id type="github">frida/frida</remote-id>
+    <remote-id type="github">omnilib/aiomultiprocess</remote-id>
   </upstream>
 </pkgmetadata>
