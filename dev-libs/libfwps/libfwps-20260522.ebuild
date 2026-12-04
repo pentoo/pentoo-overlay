@@ -1,33 +1,43 @@
-# Copyright 1999-2019 Gentoo Authors
+# Copyright 1999-2026 Gentoo Authors
 # Distributed under the terms of the GNU General Public License v2
 
 EAPI=8
 
-inherit autotools
+PYTHON_COMPAT=( python3_{12..14} )
+inherit autotools python-single-r1
 
-DESCRIPTION="Library for Transactional NTFS (TxF) data types"
-HOMEPAGE="https://github.com/libyal/libftxf"
-SRC_URI="https://github.com/libyal/libftxf/releases/download/${PV}/${PN}-experimental-${PV}.tar.gz"
+DESCRIPTION="Library for Windows Property Store data types"
+HOMEPAGE="https://github.com/libyal/libfwps"
+SRC_URI="https://github.com/libyal/libfwps/releases/download/${PV}/${PN}-alpha-${PV}.tar.gz"
 
 LICENSE="LGPL-3"
 SLOT="0"
 KEYWORDS="amd64 ~arm64 x86"
-IUSE="nls debug"
+IUSE="nls python +threads debug"
+
+REQUIRED_USE="
+	python? ( ${PYTHON_REQUIRED_USE} )
+"
 
 DEPEND="
 	nls? (
 		virtual/libiconv
 		virtual/libintl
 	)
+	python? ( dev-lang/python:* )
+	dev-libs/libcdata[nls=]
 	dev-libs/libcerror[nls=]
+	dev-libs/libclocale[nls=]
 	dev-libs/libcnotify[nls=]
+	dev-libs/libcthreads[nls=]
 	dev-libs/libfdatetime[nls=]
 	dev-libs/libfguid[nls=]
-	dev-libs/libfusn[nls=]
+	dev-libs/libfole[nls=]
 	dev-libs/libuna[nls=]
 "
 RDEPEND="
 	${DEPEND}
+	python? ( ${PYTHON_DEPS} )
 "
 
 src_prepare() {
@@ -42,6 +52,8 @@ src_configure() {
 		$(use_with nls libintl-prefix) \
 		$(use_enable debug verbose-output ) \
 		$(use_enable debug debug-output ) \
+		$(use_enable threads multi-threading-support) \
+		$(use_enable python) \
 
 }
 

@@ -1,4 +1,4 @@
-# Copyright 1999-2019 Gentoo Authors
+# Copyright 1999-2026 Gentoo Authors
 # Distributed under the terms of the GNU General Public License v2
 
 EAPI=8
@@ -6,9 +6,9 @@ EAPI=8
 PYTHON_COMPAT=( python3_{12..14} )
 inherit autotools python-single-r1
 
-DESCRIPTION="Library for Windows XML Event Log (EVTX) data types"
-HOMEPAGE="https://github.com/libyal/libfwevt"
-SRC_URI="https://github.com/libyal/libfwevt/releases/download/${PV}/${PN}-experimental-${PV}.tar.gz"
+DESCRIPTION="Library to access the Windows Shell Item format"
+HOMEPAGE="https://github.com/libyal/libfwsi"
+SRC_URI="https://github.com/libyal/libfwsi/releases/download/${PV}/${PN}-experimental-${PV}.tar.gz"
 
 LICENSE="LGPL-3"
 SLOT="0"
@@ -27,11 +27,13 @@ DEPEND="
 	python? ( dev-lang/python:* )
 	dev-libs/libcdata[nls=]
 	dev-libs/libcerror[nls=]
+	dev-libs/libclocale[nls=]
 	dev-libs/libcnotify[nls=]
 	dev-libs/libcthreads[nls=]
 	dev-libs/libfdatetime[nls=]
 	dev-libs/libfguid[nls=]
-	dev-libs/libfvalue[nls=]
+	dev-libs/libfole[nls=]
+	dev-libs/libfwps[nls=,threads=,python=]
 	dev-libs/libuna[nls=]
 "
 RDEPEND="
@@ -53,7 +55,6 @@ src_configure() {
 		$(use_enable debug debug-output ) \
 		$(use_enable threads multi-threading-support) \
 		$(use_enable python) \
-		$(use_enable python python3) \
 
 }
 
