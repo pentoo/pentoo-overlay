@@ -1,5 +1,4 @@
 #still testing it
-net-wireless/qflipper
 
 net-wireless/dsd
 
@@ -62,7 +61,6 @@ net-wireless/dump1090
 
 net-wireless/dump1090_sdrplus
 
-net-wireless/sdrtrunk
 
 net-wireless/blueman
 

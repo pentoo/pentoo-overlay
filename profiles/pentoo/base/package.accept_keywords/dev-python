@@ -24,7 +24,6 @@ dev-python/pygeoif
 dev-python/fastkml
 
 #required by veil-evasion
-=dev-python/pyinstaller-3*
 
 #required by "yubioath-desktop"
 dev-python/pycopy-binascii

@@ -1,9 +1,8 @@
-# Copyright 1999-2023 Gentoo Authors
+# Copyright 1999-2026 Gentoo Authors
 # Distributed under the terms of the GNU General Public License v2
 
 EAPI=8
 
-PYPI_NO_NORMALIZE=1
 DISTUTILS_USE_PEP517=setuptools
 PYTHON_COMPAT=( python3_{12..14} )
 
@@ -18,8 +17,4 @@ KEYWORDS="amd64 ~arm64 x86"
 
 RESTRICT="test"
 
-# FIXME: flake8?
-
-REQUIRED_USE="${PYTHON_REQUIRED_USE}"
-
-#distutils_enable_tests pytest
+RDEPEND=">=dev-python/packaging-22.0[${PYTHON_USEDEP}]"
