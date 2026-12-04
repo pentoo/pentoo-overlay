@@ -9,13 +9,13 @@ MODULES_KERNEL_MAX=6.19
 MY_P="PF_RING-${PV}"
 
 DESCRIPTION="High-speed packet processing framework (kernel modules for)"
-HOMEPAGE="http://www.ntop.org/products/packet-capture/pf_ring/"
+HOMEPAGE="https://www.ntop.org/products/packet-capture/pf_ring/"
 SRC_URI="https://github.com/ntop/PF_RING/archive/${PV}.tar.gz -> ${MY_P}.gh.tar.gz"
 S="${WORKDIR}/${MY_P}/kernel"
 
 LICENSE="LGPL-2.1"
 SLOT="0"
-KEYWORDS="~amd64 ~x86"
+KEYWORDS="amd64 ~x86"
 
 DEPEND="virtual/linux-sources"
 BDEPEND="sys-devel/bison"
