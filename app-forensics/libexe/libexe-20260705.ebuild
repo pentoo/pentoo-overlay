@@ -1,4 +1,4 @@
-# Copyright 1999-2019 Gentoo Authors
+# Copyright 1999-2026 Gentoo Authors
 # Distributed under the terms of the GNU General Public License v2
 
 EAPI=8
@@ -6,9 +6,9 @@ EAPI=8
 PYTHON_COMPAT=( python3_{12..14} )
 inherit autotools python-single-r1
 
-DESCRIPTION="Library and tools to access the Windows Event Log (EVT) format"
-HOMEPAGE="https://github.com/libyal/libevt"
-SRC_URI="https://github.com/libyal/libevt/releases/download/${PV}/${PN}-alpha-${PV}.tar.gz"
+DESCRIPTION="Library and tools to access the executable (EXE) format"
+HOMEPAGE="https://github.com/libyal/libexe"
+SRC_URI="https://github.com/libyal/libexe/releases/download/${PV}/${PN}-experimental-${PV}.tar.gz"
 
 LICENSE="LGPL-3"
 SLOT="0"
@@ -27,7 +27,6 @@ DEPEND="
 	python? ( dev-lang/python:* )
 	app-forensics/libbfio[nls=,unicode=,threads=]
 	dev-libs/libcdata[nls=]
-	dev-libs/libcdirectory[nls=,unicode=]
 	dev-libs/libcerror[nls=]
 	dev-libs/libcfile[nls=,unicode=]
 	dev-libs/libclocale[nls=,unicode=]
@@ -35,17 +34,10 @@ DEPEND="
 	dev-libs/libcpath[nls=,unicode=]
 	dev-libs/libcsplit[nls=,unicode=]
 	dev-libs/libcthreads[nls=]
-	app-forensics/libexe[nls=,unicode=,threads=,python=]
 	dev-libs/libfcache[nls=]
 	dev-libs/libfdata[nls=,threads=]
 	dev-libs/libfdatetime[nls=]
-	dev-libs/libfguid[nls=]
-	dev-libs/libfvalue[nls=]
-	dev-libs/libfwevt[nls=,threads=,python=]
-	dev-libs/libfwnt[nls=,threads=,python=]
-	app-forensics/libregf[nls=,unicode=,threads=,python=]
 	dev-libs/libuna[nls=,unicode=]
-	dev-libs/libwrc[nls=,unicode=,threads=,python=]
 "
 RDEPEND="
 	${DEPEND}
@@ -67,7 +59,6 @@ src_configure() {
 		$(use_enable debug debug-output ) \
 		$(use_enable threads multi-threading-support) \
 		$(use_enable python) \
-		$(use_enable python python3) \
 
 }
 

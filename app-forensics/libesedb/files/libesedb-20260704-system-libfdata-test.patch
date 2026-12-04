@@ -1,0 +1,40 @@
+The read_element_data test calls libfdata_list_element_initialize() and
+libfdata_list_element_free(), which only the bundled libfdata has, so it
+does not compile against the system libfdata.  Build it only with the
+bundled copy.
+
+--- a/tests/esedb_test_data_segment.c
++++ b/tests/esedb_test_data_segment.c
+@@ -611,6 +611,8 @@
+ 	return( 0 );
+ }
+ 
++#if defined( HAVE_LOCAL_LIBFDATA )
++
+ /* Tests the libesedb_data_segment_read_element_data function
+  * Returns 1 if successful or 0 if not
+  */
+@@ -949,6 +951,8 @@
+ 	return( 0 );
+ }
+ 
++#endif /* defined( HAVE_LOCAL_LIBFDATA ) */
++
+ #endif /* defined( __GNUC__ ) && !defined( LIBESEDB_DLL_IMPORT ) */
+ 
+ /* The main program
+@@ -984,10 +988,14 @@
+ 	 "libesedb_data_segment_get_data",
+ 	 esedb_test_data_segment_get_data );
+ 
++#if defined( HAVE_LOCAL_LIBFDATA )
++
+ 	ESEDB_TEST_RUN(
+ 	 "libesedb_data_segment_read_element_data",
+ 	 esedb_test_data_segment_read_element_data );
+ 
++#endif /* defined( HAVE_LOCAL_LIBFDATA ) */
++
+ #endif /* defined( __GNUC__ ) && !defined( LIBESEDB_DLL_IMPORT ) */
+ 
+ 	return( EXIT_SUCCESS );
