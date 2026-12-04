@@ -1,4 +1,4 @@
-# Copyright 1999-2025 Gentoo Authors
+# Copyright 1999-2026 Gentoo Authors
 # Distributed under the terms of the GNU General Public License v2
 
 EAPI=8
@@ -6,9 +6,9 @@ EAPI=8
 PYTHON_COMPAT=( python3_{12..14} )
 inherit autotools python-single-r1
 
-DESCRIPTION="Library and tools to access the GUID Partition Table (GPT) volume system format"
-HOMEPAGE="https://github.com/libyal/libvsgpt"
-SRC_URI="https://github.com/libyal/libvsgpt/releases/download/${PV}/${PN}-experimental-${PV}.tar.gz -> ${P}.gh.tar.gz"
+DESCRIPTION="Library and tools to access the Master Boot Record (MBR) volume system format"
+HOMEPAGE="https://github.com/libyal/libvsmbr"
+SRC_URI="https://github.com/libyal/libvsmbr/releases/download/${PV}/${PN}-experimental-${PV}.tar.gz"
 
 LICENSE="LGPL-3"
 SLOT="0"
@@ -36,7 +36,6 @@ DEPEND="
 	dev-libs/libcthreads[nls=]
 	dev-libs/libfcache[nls=]
 	dev-libs/libfdata[nls=]
-	dev-libs/libfguid[nls=]
 	dev-libs/libuna[nls=,unicode=]
 "
 RDEPEND="
@@ -45,6 +44,9 @@ RDEPEND="
 "
 
 src_prepare() {
+	# TODO: open issue https://github.com/libyal/libvsmbr/issues/7
+	# unclear how to finally resolve it - does not seem to cause any harm at the moment
+
 	eautoreconf
 	eapply_user
 }

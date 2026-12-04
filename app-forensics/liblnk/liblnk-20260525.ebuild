@@ -1,4 +1,4 @@
-# Copyright 1999-2019 Gentoo Authors
+# Copyright 1999-2026 Gentoo Authors
 # Distributed under the terms of the GNU General Public License v2
 
 EAPI=8
@@ -6,14 +6,14 @@ EAPI=8
 PYTHON_COMPAT=( python3_{12..14} )
 inherit autotools python-single-r1
 
-DESCRIPTION=" Library and tools to access the OLE 2 Compound File (OLECF) format"
-HOMEPAGE="https://github.com/libyal/libolecf"
-SRC_URI="https://github.com/libyal/libolecf/releases/download/${PV}/${PN}-alpha-${PV}.tar.gz"
+DESCRIPTION="Library and tools to access the Windows Shortcut File (LNK) format"
+HOMEPAGE="https://github.com/libyal/liblnk"
+SRC_URI="https://github.com/libyal/liblnk/releases/download/${PV}/${PN}-alpha-${PV}.tar.gz"
 
 LICENSE="LGPL-3"
 SLOT="0"
 KEYWORDS="amd64 ~arm64 x86"
-IUSE="nls unicode python +fuse +threads debug"
+IUSE="nls unicode python +threads debug"
 
 REQUIRED_USE="
 	python? ( ${PYTHON_REQUIRED_USE} )
@@ -37,17 +37,19 @@ DEPEND="
 	dev-libs/libfdatetime[nls=]
 	dev-libs/libfguid[nls=]
 	dev-libs/libfole[nls=]
-	dev-libs/libfvalue[nls=]
 	dev-libs/libfwps[nls=,threads=,python=]
+	dev-libs/libfwsi[nls=,threads=,python=]
 	dev-libs/libuna[nls=,unicode=]
 "
 RDEPEND="
 	${DEPEND}
 	python? ( ${PYTHON_DEPS} )
-	fuse? ( sys-fs/fuse )
 "
 
 src_prepare() {
+	# the release tarball lacks tests/pylnk_test_data_block.py
+	sed -i 's/^TEST_FUNCTIONS_WITH_INPUT="data_block /TEST_FUNCTIONS_WITH_INPUT="/' \
+		tests/test_python_module.sh || die
 	eautoreconf
 	eapply_user
 }
@@ -62,8 +64,6 @@ src_configure() {
 		$(use_enable debug debug-output ) \
 		$(use_enable threads multi-threading-support) \
 		$(use_enable python) \
-		$(use_enable python python3) \
-		$(use_with fuse libfuse) \
 
 }
 

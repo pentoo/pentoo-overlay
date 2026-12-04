@@ -1,30 +1,24 @@
-# Copyright 1999-2019 Gentoo Authors
+# Copyright 1999-2026 Gentoo Authors
 # Distributed under the terms of the GNU General Public License v2
 
 EAPI=8
 
-PYTHON_COMPAT=( python3_{12..14} )
-inherit autotools python-single-r1
+inherit autotools
 
-DESCRIPTION=" Library and tools to access the OLE 2 Compound File (OLECF) format"
-HOMEPAGE="https://github.com/libyal/libolecf"
-SRC_URI="https://github.com/libyal/libolecf/releases/download/${PV}/${PN}-alpha-${PV}.tar.gz"
+DESCRIPTION="Library and tools to access the Windows thumbnail cache (thumbcache.db)"
+HOMEPAGE="https://github.com/libyal/libwtcdb"
+SRC_URI="https://github.com/libyal/libwtcdb/releases/download/${PV}/${PN}-experimental-${PV}.tar.gz"
 
 LICENSE="LGPL-3"
 SLOT="0"
 KEYWORDS="amd64 ~arm64 x86"
-IUSE="nls unicode python +fuse +threads debug"
-
-REQUIRED_USE="
-	python? ( ${PYTHON_REQUIRED_USE} )
-"
+IUSE="nls unicode +threads debug"
 
 DEPEND="
 	nls? (
 		virtual/libiconv
 		virtual/libintl
 	)
-	python? ( dev-lang/python:* )
 	app-forensics/libbfio[nls=,unicode=,threads=]
 	dev-libs/libcdata[nls=]
 	dev-libs/libcerror[nls=]
@@ -35,16 +29,10 @@ DEPEND="
 	dev-libs/libcsplit[nls=,unicode=]
 	dev-libs/libcthreads[nls=]
 	dev-libs/libfdatetime[nls=]
-	dev-libs/libfguid[nls=]
-	dev-libs/libfole[nls=]
-	dev-libs/libfvalue[nls=]
-	dev-libs/libfwps[nls=,threads=,python=]
 	dev-libs/libuna[nls=,unicode=]
 "
 RDEPEND="
 	${DEPEND}
-	python? ( ${PYTHON_DEPS} )
-	fuse? ( sys-fs/fuse )
 "
 
 src_prepare() {
@@ -61,9 +49,6 @@ src_configure() {
 		$(use_enable debug verbose-output ) \
 		$(use_enable debug debug-output ) \
 		$(use_enable threads multi-threading-support) \
-		$(use_enable python) \
-		$(use_enable python python3) \
-		$(use_with fuse libfuse) \
 
 }
 

@@ -1,4 +1,4 @@
-# Copyright 1999-2019 Gentoo Authors
+# Copyright 1999-2026 Gentoo Authors
 # Distributed under the terms of the GNU General Public License v2
 
 EAPI=8
@@ -6,9 +6,9 @@ EAPI=8
 PYTHON_COMPAT=( python3_{12..14} )
 inherit autotools python-single-r1
 
-DESCRIPTION="Library and tools to access the Microsoft Outlook Nickfile (NK2) format"
-HOMEPAGE="https://github.com/libyal/libnk2"
-SRC_URI="https://github.com/libyal/libnk2/releases/download/${PV}/${PN}-alpha-${PV}.tar.gz"
+DESCRIPTION="Library and tools to access the Microsoft Internet Explorer (MSIE) Cache Files"
+HOMEPAGE="https://github.com/libyal/libmsiecf"
+SRC_URI="https://github.com/libyal/libmsiecf/releases/download/${PV}/${PN}-alpha-${PV}.tar.gz"
 
 LICENSE="LGPL-3"
 SLOT="0"
@@ -36,9 +36,8 @@ DEPEND="
 	dev-libs/libcthreads[nls=]
 	dev-libs/libfdatetime[nls=]
 	dev-libs/libfguid[nls=]
-	dev-libs/libfmapi[nls=,threads=]
+	dev-libs/libfole[nls=]
 	dev-libs/libfvalue[nls=]
-	dev-libs/libfwnt[nls=,threads=,python=]
 	dev-libs/libuna[nls=,unicode=]
 "
 RDEPEND="
@@ -47,13 +46,6 @@ RDEPEND="
 "
 
 src_prepare() {
-	# workaround to fix https://github.com/libyal/libnk2/issues/3
-	eapply "${FILESDIR}/2022-11-libnk2_record_entry_include_definitions.patch"
-
-	# workaround for missing files in distribution package, see  https://github.com/libyal/libnk2/issues/4
-	# should not be required any more in releases after 20170127
-	cp "${FILESDIR}/2022-11-pynk2_test_file.py" "${WORKDIR}/${P}/tests/pynk2_test_file.py"
-
 	eautoreconf
 	eapply_user
 }
@@ -68,7 +60,6 @@ src_configure() {
 		$(use_enable debug debug-output ) \
 		$(use_enable threads multi-threading-support) \
 		$(use_enable python) \
-		$(use_enable python python3) \
 
 }
 

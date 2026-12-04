@@ -1,30 +1,24 @@
-# Copyright 1999-2025 Gentoo Authors
+# Copyright 1999-2026 Gentoo Authors
 # Distributed under the terms of the GNU General Public License v2
 
 EAPI=8
 
-PYTHON_COMPAT=( python3_{12..14} )
-inherit autotools python-single-r1
+inherit autotools
 
-DESCRIPTION="Library and tools to access the Volume Shadow Snapshot (VSS) format"
-HOMEPAGE="https://github.com/libyal/libvshadow"
-SRC_URI="https://github.com/libyal/libvshadow/releases/download/${PV}/${PN}-alpha-${PV}.tar.gz -> ${P}.gh.tar.gz"
+DESCRIPTION="Library and tools to access the Notes Storage Facility (NSF) file format"
+HOMEPAGE="https://github.com/libyal/libnsfdb"
+SRC_URI="https://github.com/libyal/libnsfdb/releases/download/${PV}/${PN}-experimental-${PV}.tar.gz"
 
 LICENSE="LGPL-3"
 SLOT="0"
 KEYWORDS="amd64 ~arm64 x86"
-IUSE="nls unicode python +fuse +threads debug"
-
-REQUIRED_USE="
-	python? ( ${PYTHON_REQUIRED_USE} )
-"
+IUSE="nls unicode +threads debug"
 
 DEPEND="
 	nls? (
 		virtual/libiconv
 		virtual/libintl
 	)
-	python? ( dev-lang/python:* )
 	app-forensics/libbfio[nls=,unicode=,threads=]
 	dev-libs/libcdata[nls=]
 	dev-libs/libcerror[nls=]
@@ -34,14 +28,14 @@ DEPEND="
 	dev-libs/libcpath[nls=,unicode=]
 	dev-libs/libcsplit[nls=,unicode=]
 	dev-libs/libcthreads[nls=]
+	dev-libs/libfcache[nls=]
+	dev-libs/libfdata[nls=,threads=]
 	dev-libs/libfdatetime[nls=]
-	dev-libs/libfguid[nls=]
+	dev-libs/libfvalue[nls=]
 	dev-libs/libuna[nls=,unicode=]
 "
 RDEPEND="
 	${DEPEND}
-	python? ( ${PYTHON_DEPS} )
-	fuse? ( sys-fs/fuse )
 "
 
 src_prepare() {
@@ -58,8 +52,6 @@ src_configure() {
 		$(use_enable debug verbose-output ) \
 		$(use_enable debug debug-output ) \
 		$(use_enable threads multi-threading-support) \
-		$(use_enable python) \
-		$(use_with fuse libfuse) \
 
 }
 
