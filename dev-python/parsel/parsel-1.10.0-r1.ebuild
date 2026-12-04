@@ -12,7 +12,7 @@ HOMEPAGE="https://github.com/scrapy/parsel"
 
 LICENSE="BSD"
 SLOT="0"
-KEYWORDS="~amd64 ~arm64 ~x86"
+KEYWORDS="amd64 ~arm64 ~x86"
 IUSE="test"
 RESTRICT="!test? ( test )"
 
@@ -38,6 +38,7 @@ EPYTEST_DESELECT=(
 	'tests/test_selector_csstranslator.py::UtilCss2XPathTest::test_css2xpath'
 )
 
+EPYTEST_PLUGINS=()
 distutils_enable_tests pytest
 distutils_enable_sphinx docs dev-python/sphinx-autodoc-typehints \
 	dev-python/sphinx-notfound-page \
