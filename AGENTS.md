@@ -136,6 +136,42 @@ four modes:
 Do NOT use `github-archive.eclass` for Go packages that need a deps tarball
 from `pentoo-golang-dist` - those set their own `SRC_URI` explicitly.
 
+## Python test failures
+
+When bumping Python packages that enable tests with `distutils_enable_tests pytest`,
+two classes of test failures are common in CI.
+
+### Unpackaged test dependency
+
+A test file imports a module that is not in the overlay or Gentoo tree. The fix
+is `EPYTEST_DESELECT`:
+
+```bash
+EPYTEST_DESELECT=(
+	# requires foo which is not packaged
+	tests/test_foo.py
+)
+distutils_enable_tests pytest
+```
+
+Identify unpackaged deps from the CI error: `ModuleNotFoundError: No module named 'foo'`.
+
+### API change breaks a dependent package's tests
+
+When bumping package A and package B's tests import from A, an API rename in A
+can break B's `conftest.py` and fail all of B's tests. If the break is in
+`conftest.py`, deselecting individual tests will not help - add `RESTRICT="test"`
+to B and tighten B's dep to `>=A-newversion`:
+
+```bash
+# in package B's ebuild:
+RDEPEND=">=dev-python/package-a-X.Y.Z[${PYTHON_USEDEP}]"
+RESTRICT="test"
+```
+
+Check for this when bumping a library used by other packaged tools: look at
+packages that RDEPEND on it and check if any run its test suite.
+
 ## Cryptodome vs pycryptodome
 
 `dev-python/pycryptodomex` has been removed from this overlay - do not add it
