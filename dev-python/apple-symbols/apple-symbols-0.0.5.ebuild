@@ -23,4 +23,8 @@ RDEPEND="
 "
 
 EPYTEST_PLUGINS=()
+EPYTEST_DESELECT=(
+	# requires symbolicator_server which is not packaged
+	tests/test_remote.py
+)
 distutils_enable_tests pytest

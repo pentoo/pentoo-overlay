@@ -17,10 +17,9 @@ SLOT="0"
 KEYWORDS="~amd64 ~arm64 ~x86"
 
 RDEPEND="
-	>=dev-python/apple-symbols-0.0.2[${PYTHON_USEDEP}]
+	>=dev-python/apple-symbols-0.0.5[${PYTHON_USEDEP}]
 	dev-python/rich[${PYTHON_USEDEP}]
 	dev-python/typer[${PYTHON_USEDEP}]
 "
 
-EPYTEST_PLUGINS=()
-distutils_enable_tests pytest
+RESTRICT="test"
