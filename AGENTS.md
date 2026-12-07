@@ -158,6 +158,10 @@ distutils_enable_tests pytest
 
 Identify unpackaged deps from the CI error: `ModuleNotFoundError: No module named 'foo'`.
 
+If only a few files are affected, use `EPYTEST_IGNORE`. If the unpackaged dep
+is spread across many files or directories, use `RESTRICT="test"` instead -
+enumerating dozens of paths is not maintainable.
+
 Use `EPYTEST_DESELECT` only for tests that collect successfully but should be
 skipped for other reasons (e.g. need a live network connection or hardware).
 

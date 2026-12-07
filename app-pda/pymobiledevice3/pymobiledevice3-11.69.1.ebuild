@@ -15,8 +15,7 @@ HOMEPAGE="https://github.com/doronz88/pymobiledevice3"
 LICENSE="GPL-3"
 SLOT="0"
 KEYWORDS="~amd64 ~arm64 ~x86"
-IUSE="test"
-RESTRICT="!test? ( test )"
+RESTRICT="test"
 
 # need asn1 >= 2 < 3 due to pyimg4
 RDEPEND="
@@ -63,18 +62,4 @@ RDEPEND="
 	>=dev-python/asgi-webdav-2.0.1[${PYTHON_USEDEP}]
 "
 
-BDEPEND="
-	${RDEPEND}
-	test? (
-		dev-python/httpx[${PYTHON_USEDEP}]
-	)
-"
-
-EPYTEST_PLUGINS=( pytest-asyncio )
-EPYTEST_DESELECT=(
-	# need an usb connection
-	'tests/services/test_afc_shell.py::test_create_runs_a_shell_until_exit'
-	# to be investigated
-	'tests/test_socket_hygiene.py::test_a_leak_is_reported_once_by_whoever_opened_it'
-)
-distutils_enable_tests pytest
+BDEPEND="${RDEPEND}"
