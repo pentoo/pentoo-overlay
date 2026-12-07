@@ -1,5 +1,21 @@
 # Agent and Contributor Notes
 
+## Ebuild bump checklist
+
+For every version bump, run all three steps and fix errors before committing:
+
+```bash
+ebuild <pkg>-<ver>.ebuild manifest
+ebuild <pkg>-<ver>.ebuild clean install
+pkgcheck scan <category>/<package>/
+```
+
+`ebuild install` only builds the package - it does **not** check that declared
+dependencies exist in the tree at the required version. `pkgcheck scan` is the
+step that catches `NonexistentDeps` / `NonsolvableDeps`. If you raise a dep
+version constraint, pkgcheck will tell you immediately if that version needs to
+be bumped first.
+
 ## Pull Request Requirements
 
 All commits in a pull request must be GPG-signed. PRs with unsigned commits
