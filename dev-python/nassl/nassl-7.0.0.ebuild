@@ -22,7 +22,7 @@ SRC_URI="https://github.com/nabla-c0d3/nassl/archive/${PV}.tar.gz -> ${P}.tar.gz
 
 LICENSE="AGPL-3"
 SLOT="0"
-KEYWORDS="~amd64 ~arm64 ~x86"
+KEYWORDS="amd64 ~arm64 ~x86"
 
 DEPEND="${RDEPEND}
 	>=dev-python/invoke-2.0.0[${PYTHON_USEDEP}]

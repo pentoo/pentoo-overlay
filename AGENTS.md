@@ -1,5 +1,21 @@
 # Agent and Contributor Notes
 
+## Ebuild bump checklist
+
+For every version bump, run all three steps and fix errors before committing:
+
+```bash
+ebuild <pkg>-<ver>.ebuild manifest
+ebuild <pkg>-<ver>.ebuild clean install
+pkgcheck scan <category>/<package>/
+```
+
+`ebuild install` only builds the package - it does **not** check that declared
+dependencies exist in the tree at the required version. `pkgcheck scan` is the
+step that catches `NonexistentDeps` / `NonsolvableDeps`. If you raise a dep
+version constraint, pkgcheck will tell you immediately if that version needs to
+be bumped first.
+
 ## Pull Request Requirements
 
 All commits in a pull request must be GPG-signed. PRs with unsigned commits
@@ -135,6 +151,51 @@ four modes:
 
 Do NOT use `github-archive.eclass` for Go packages that need a deps tarball
 from `pentoo-golang-dist` - those set their own `SRC_URI` explicitly.
+
+## Python test failures
+
+When bumping Python packages that enable tests with `distutils_enable_tests pytest`,
+two classes of test failures are common in CI.
+
+### Unpackaged test dependency
+
+A test file imports a module that is not in the overlay or Gentoo tree. Use
+`EPYTEST_IGNORE` (passes `--ignore` to pytest) to skip collection entirely.
+Do **not** use `EPYTEST_DESELECT` here - `--deselect` runs after collection and
+will still fail if the file raises an `ImportError` on import:
+
+```bash
+EPYTEST_IGNORE=(
+	# requires foo which is not packaged
+	tests/test_foo.py
+)
+distutils_enable_tests pytest
+```
+
+Identify unpackaged deps from the CI error: `ModuleNotFoundError: No module named 'foo'`.
+
+If only a few files are affected, use `EPYTEST_IGNORE`. If the unpackaged dep
+is spread across many files or directories, use `RESTRICT="test"` instead -
+enumerating dozens of paths is not maintainable.
+
+Use `EPYTEST_DESELECT` only for tests that collect successfully but should be
+skipped for other reasons (e.g. need a live network connection or hardware).
+
+### API change breaks a dependent package's tests
+
+When bumping package A and package B's tests import from A, an API rename in A
+can break B's `conftest.py` and fail all of B's tests. If the break is in
+`conftest.py`, deselecting individual tests will not help - add `RESTRICT="test"`
+to B and tighten B's dep to `>=A-newversion`:
+
+```bash
+# in package B's ebuild:
+RDEPEND=">=dev-python/package-a-X.Y.Z[${PYTHON_USEDEP}]"
+RESTRICT="test"
+```
+
+Check for this when bumping a library used by other packaged tools: look at
+packages that RDEPEND on it and check if any run its test suite.
 
 ## Cryptodome vs pycryptodome
 
