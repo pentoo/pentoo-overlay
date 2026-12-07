@@ -1,15 +1,38 @@
 --- a/pyimg4/parser.py
 +++ b/pyimg4/parser.py
-@@ -4,6 +4,8 @@
+@@ -4,6 +4,31 @@
  from zlib import adler32
  
  import asn1
 +
-+from ._asn1compat import _at_end, _leave, _read_constructed, _write_constructed
++
++def _at_end(decoder):
++    return decoder.peek() is None
++
++
++def _read_constructed(decoder):
++    tag = decoder.peek()
++    decoder._tag = None
++    length = decoder._decode_length(tag.typ)
++    return decoder._read_bytes(length)
++
++
++def _write_constructed(encoder, content, nr, cls):
++    encoder._emit_tag(nr, asn1.Types.Constructed, cls)
++    encoder._emit_length(len(content))
++    encoder._write_bytes(content)
++
++
++def _leave(decoder):
++    while decoder.peek() is not None:
++        _read_constructed(decoder)
++    decoder.leave()
++
++
  import lzss
  from Crypto.Cipher import AES
  
-@@ -187,8 +189,8 @@
+@@ -187,8 +212,8 @@
  
          self._decoder.enter()
  
@@ -20,7 +43,7 @@
  
      @property
      def fourcc(self) -> str:
-@@ -256,10 +258,10 @@
+@@ -256,10 +281,10 @@
                              self._decoder.peek().nr, asn1.Classes.Private
                          ):
                              self._decoder.enter()
@@ -34,7 +57,7 @@
                                  asn1.Classes.Universal,
                              )
  
-@@ -355,17 +357,17 @@
+@@ -355,17 +380,17 @@
              raise UnexpectedTagError(self._decoder.peek(), asn1.Numbers.Set)
  
          self._decoder.enter()
@@ -56,7 +79,7 @@
              # IM4M has no signature/certificates
              # TODO: Make this cleaner
              self._signature = None
-@@ -381,9 +383,9 @@
+@@ -381,9 +406,9 @@
              raise UnexpectedTagError(self._decoder.peek(), asn1.Numbers.Sequence)
  
          # TODO: Parse certificates
@@ -68,7 +91,7 @@
              raise ValueError(
                  f'Unexpected data found at end of Image4 manifest: {self._decoder.peek().nr.name.upper()}'
              )
-@@ -553,10 +555,10 @@
+@@ -553,10 +578,10 @@
                      self._decoder.peek().nr, asn1.Classes.Private
                  ):
                      self._decoder.enter()
@@ -82,7 +105,7 @@
                          asn1.Classes.Universal,
                      )
  
-@@ -567,10 +569,10 @@
+@@ -567,10 +592,10 @@
                  asn1.Classes.Universal,
              )
  
@@ -95,7 +118,7 @@
                  asn1.Classes.Universal,
              )
          return self._encoder.output()
-@@ -636,10 +638,10 @@
+@@ -636,10 +661,10 @@
                          self._decoder.peek().nr, asn1.Classes.Private
                      ):
                          self._decoder.enter()
@@ -109,7 +132,7 @@
                              asn1.Classes.Universal,
                          )
  
-@@ -683,10 +685,10 @@
+@@ -683,10 +708,10 @@
          if self._decoder.peek().nr != asn1.Numbers.Sequence:
              raise UnexpectedTagError(self._decoder.peek(), asn1.Numbers.Sequence)
  
@@ -123,7 +146,7 @@
              asn1.Classes.Universal,
          )
          self.im4p = IM4P(self._encoder.output())  # IM4P
-@@ -694,17 +696,17 @@
+@@ -694,17 +719,17 @@
          if self._decoder.peek().cls != asn1.Classes.Context:
              raise UnexpectedTagError(self._decoder.peek(), asn1.Classes.Context)
  
@@ -145,7 +168,7 @@
              raise ValueError(
                  f'Unexpected data found at end of Image4: {self._decoder.peek().nr.name.upper()}'
              )
-@@ -757,28 +759,28 @@
+@@ -757,28 +782,28 @@
                  raise ValueError('No IM4P is set.')
  
              self._decoder.start(self.im4p.output())
@@ -181,7 +204,7 @@
                      asn1.Classes.Context,
                  )
  
-@@ -851,7 +853,7 @@
+@@ -851,7 +876,7 @@
          self.payload = self._decoder.read()[1]
  
          if (
@@ -190,7 +213,7 @@
              and self._decoder.peek().nr == asn1.Numbers.OctetString
          ):
              kbag_decoder = asn1.Decoder()
-@@ -862,13 +864,13 @@
+@@ -862,13 +887,13 @@
  
              kbag_decoder.enter()
  
@@ -207,7 +230,7 @@
              self._decoder.enter()
  
              if (
-@@ -877,9 +879,9 @@
+@@ -877,9 +902,9 @@
              ):
                  self.payload.size = self._decoder.read()[1]
  
@@ -219,7 +242,7 @@
              self._decoder.enter()
  
              if self._decoder.peek().nr != asn1.Numbers.Sequence:
-@@ -892,10 +894,10 @@
+@@ -892,10 +917,10 @@
                  raise UnexpectedTagError(self._decoder.peek(), asn1.Numbers.Set)
  
              self._decoder.enter()
@@ -233,7 +256,7 @@
              raise ValueError(
                  f'Unexpected data found at end of Image4 payload: {self._decoder.peek().nr.name.upper()}'
              )
-@@ -1054,10 +1056,10 @@
+@@ -1054,10 +1079,10 @@
                                      self._decoder.peek().nr, asn1.Classes.Private
                                  ):
                                      self._decoder.enter()
@@ -247,7 +270,7 @@
                                          asn1.Classes.Universal,
                                      )
  
-@@ -1109,7 +1111,7 @@
+@@ -1109,7 +1134,7 @@
  
          self.key = self._decoder.read()[1]
  
@@ -256,58 +279,3 @@
              raise ValueError(
                  f'Unexpected data found at end of keybag: {self._decoder.peek().nr.name.upper()}'
              )
---- /dev/null
-+++ b/pyimg4/_asn1compat.py
-@@ -0,0 +1,52 @@
-+"""Helpers to work with python-asn1 >= 3.0.0.
-+
-+asn1 3.x changed three behaviors PyIMG4 depends on:
-+  - Decoder.read() on a constructed element returns a decoded list, not raw bytes
-+  - Encoder.write() with Types.Constructed re-encodes the value, not raw bytes
-+  - Decoder.eof() does not respect entered-context boundaries (_ends)
-+
-+These helpers use private internals that exist in asn1 3.0.0.
-+"""
-+import asn1
-+
-+_REQUIRED = (
-+    'Decoder._decode_length',
-+    'Decoder._read_bytes',
-+    'Encoder._emit_tag',
-+    'Encoder._emit_length',
-+    'Encoder._write_bytes',
-+)
-+for _attr in _REQUIRED:
-+    _cls, _name = _attr.split('.')
-+    if not hasattr(getattr(asn1, _cls), _name):
-+        raise ImportError(
-+            f'pyimg4 requires {_attr} to exist in the installed asn1 library. '
-+            'Please report this at https://github.com/m1stadev/PyIMG4/issues'
-+        )
-+
-+
-+def _at_end(decoder):
-+    """Return True when there are no more elements in the current context."""
-+    return decoder.peek() is None
-+
-+
-+def _read_constructed(decoder):
-+    """Read the raw content bytes of the next element without decoding."""
-+    tag = decoder.peek()
-+    decoder._tag = None
-+    length = decoder._decode_length(tag.typ)
-+    return decoder._read_bytes(length)
-+
-+
-+def _write_constructed(encoder, content, nr, cls):
-+    """Emit pre-encoded bytes as a constructed element."""
-+    encoder._emit_tag(nr, asn1.Types.Constructed, cls)
-+    encoder._emit_length(len(content))
-+    encoder._write_bytes(content)
-+
-+
-+def _leave(decoder):
-+    """Drain remaining elements in the current context, then leave."""
-+    while decoder.peek() is not None:
-+        _read_constructed(decoder)
-+    decoder.leave()
