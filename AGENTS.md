@@ -143,11 +143,13 @@ two classes of test failures are common in CI.
 
 ### Unpackaged test dependency
 
-A test file imports a module that is not in the overlay or Gentoo tree. The fix
-is `EPYTEST_DESELECT`:
+A test file imports a module that is not in the overlay or Gentoo tree. Use
+`EPYTEST_IGNORE` (passes `--ignore` to pytest) to skip collection entirely.
+Do **not** use `EPYTEST_DESELECT` here - `--deselect` runs after collection and
+will still fail if the file raises an `ImportError` on import:
 
 ```bash
-EPYTEST_DESELECT=(
+EPYTEST_IGNORE=(
 	# requires foo which is not packaged
 	tests/test_foo.py
 )
@@ -155,6 +157,9 @@ distutils_enable_tests pytest
 ```
 
 Identify unpackaged deps from the CI error: `ModuleNotFoundError: No module named 'foo'`.
+
+Use `EPYTEST_DESELECT` only for tests that collect successfully but should be
+skipped for other reasons (e.g. need a live network connection or hardware).
 
 ### API change breaks a dependent package's tests
 

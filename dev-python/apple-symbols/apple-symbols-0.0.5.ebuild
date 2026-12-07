@@ -23,7 +23,7 @@ RDEPEND="
 "
 
 EPYTEST_PLUGINS=()
-EPYTEST_DESELECT=(
+EPYTEST_IGNORE=(
 	# requires symbolicator_server which is not packaged
 	tests/test_remote.py
 )
