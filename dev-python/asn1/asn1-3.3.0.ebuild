@@ -13,7 +13,7 @@ HOMEPAGE="https://github.com/andrivet/python-asn1"
 
 LICENSE="MIT"
 SLOT="0"
-KEYWORDS="amd64 arm64 x86"
+KEYWORDS="~amd64 ~arm64 ~x86"
 IUSE="examples"
 
 # https://github.com/andrivet/python-asn1/issues/299#issuecomment-5020028008
