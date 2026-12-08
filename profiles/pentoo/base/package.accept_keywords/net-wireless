@@ -68,12 +68,10 @@ net-wireless/bladerf
 net-wireless/bladerf-firmware
 net-wireless/bladerf-fpga
 net-wireless/hackrf-tools
-net-wireless/portapack-firmware
 net-wireless/portapack-mayhem
 net-wireless/compat-wireless
 net-wireless/crackle
 
-net-wireless/aircrack-ng
 ~net-wireless/airsnort-0.2.7e
 
 net-wireless/kismet
