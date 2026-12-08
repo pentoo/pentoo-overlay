@@ -7,7 +7,7 @@ inherit linux-info
 
 MY_P="wireless-regdb-${PV:0:4}.${PV:4:2}.${PV:6:2}"
 DESCRIPTION="Wireless Regulatory database for Linux"
-HOMEPAGE="https://wireless.wiki.kernel.org/en/developers/regulatory/wireless-regdb"
+HOMEPAGE="https://wireless.docs.kernel.org/en/latest/en/developers/regulatory/wireless-regdb.html"
 SRC_URI="https://mirrors.edge.kernel.org/pub/software/network/${PN}/${MY_P}.tar.xz"
 S="${WORKDIR}/${MY_P}"
 
@@ -57,8 +57,6 @@ src_compile() {
 		emake clean
 		LSB_ID="Pentoo" emake -j1 --shuffle=none install-distro-key || die "make install-distro-key failed"
 		LSB_ID="Pentoo" emake -j1 --shuffle=none || die "emake failed"
-		#emake -j1 --shuffle=none regulatory.db
-		#emake -j1 --shuffle=none regulatory.db.p7s
 	else
 		einfo "Recompiling regulatory database(s) from db.txt would break signature verification."
 		einfo "Installing unmodified binary version."
@@ -71,7 +69,8 @@ src_install() {
 	insinto /lib/firmware
 	doins regulatory.db regulatory.db.p7s
 
-	# regulatory.db.5 is a reference to regulatory.bin.5 so you need both unconditionally
+	echo '.so man5/regulatory.bin.5' > regulatory.db.5 || die
+	# without -i18n= workaround regulatory.db.5 is installed as db/man5/regulatory.5
 	doman -i18n= regulatory.db.5 regulatory.bin.5
 	dodoc README db.txt
 }

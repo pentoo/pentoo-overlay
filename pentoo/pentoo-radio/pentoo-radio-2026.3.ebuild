@@ -45,10 +45,7 @@ PDEPEND="net-wireless/gnuradio[uhd?]
 		net-wireless/rtl_433
 		net-wireless/tempestsdr
 		net-wireless/osmo-fl2k
-		hackrf? (
-			net-wireless/portapack-firmware
-			net-wireless/portapack-mayhem
-			)
+		hackrf? ( net-wireless/portapack-mayhem )
 		net-wireless/qspectrumanalyzer
 		net-wireless/rx_tools
 		net-wireless/urh
