@@ -1,5 +1,7 @@
 dev-libs/capstone python
 
+dev-libs/libpeas -lua
+
 # required by dev-util/ropper
 dev-libs/keystone python
 
