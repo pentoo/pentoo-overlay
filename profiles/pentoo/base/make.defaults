@@ -68,6 +68,9 @@ ACCEPT_LICENSE="* -@EULA intel-ucode-20180807 FraunhoferFDK Intel-SDP Nordic-5"
 
 GPSD_PROTOCOLS="nmea0183 nmea2000"
 
+LUA_SINGLE_TARGET="-lua5-1 lua5-4"
+LUA_TARGETS="-lua5-1 lua5-4"
+
 L10N="en en-US"
 
 # These firmware files cause failure during module load
