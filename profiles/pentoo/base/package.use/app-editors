@@ -1,3 +1,2 @@
 #I have no idea what this does other the link to ruby's solib and make upgrades harder
 app-editors/vim -ruby
-app-editors/rehex lua_single_target_lua5-4
