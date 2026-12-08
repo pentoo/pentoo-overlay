@@ -20,3 +20,6 @@ sci-libs/mkl
 
 #https://bugs.gentoo.org/982332
 =dev-build/scons-4.11.0
+
+# pyqtgraph-0.14.0 (latest upstream) does not support numpy 2.5+
+>=dev-python/numpy-2.5.0
