@@ -63,7 +63,7 @@ src_unpack() {
 	local wbg_ver=$(sed -n '/^name = "wasm-bindgen"$/{n;s/^version = "\(.*\)"$/\1/p;q}' Cargo.lock)
 	[[ -n ${wbg_ver} ]] || die "wasm-bindgen not found in Cargo.lock"
 	pushd "${WORKDIR}" >/dev/null || die
-	CARGO_HOME="${ECARGO_REGISTRY_DIR}" edo "${CARGO}" install ${offline:+--offline} \
+	CARGO_HOME="${ECARGO_REGISTRY_DIR}" cargo_env edo "${CARGO}" install ${offline:+--offline} \
 		--locked --version "${wbg_ver}" \
 		--root "${WORKDIR}/wasm-bindgen" \
 		--target-dir "${WORKDIR}/wasm-bindgen-build" \
