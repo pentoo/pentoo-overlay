@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE pkgmetadata SYSTEM "https://www.gentoo.org/dtd/metadata.dtd">
+<pkgmetadata>
+	<maintainer type="person">
+		<email>sidhayn@gmail.com</email>
+		<name>Zero_Chaos</name>
+	</maintainer>
+	<use>
+		<flag name="web">Build the web interface into the binary (needs <pkg>net-libs/nodejs</pkg> and <pkg>dev-lang/rust</pkg> with USE=rust_sysroots_wasm); without it the recorder is set up through its config file</flag>
+	</use>
+	<upstream>
+		<remote-id type="github">TrunkRecorder/trunk-recorder-pro</remote-id>
+	</upstream>
+</pkgmetadata>
