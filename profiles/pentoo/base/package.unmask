@@ -33,3 +33,6 @@ dev-python/python3-saml
 
 # No revdeps left.  Removal on 2026-10-16
 dev-python/overrides
+
+# https://github.com/chroma-core/chroma/issues/8083
+dev-python/orjson
