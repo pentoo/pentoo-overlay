@@ -5,7 +5,7 @@ EAPI=8
 
 RUST_MIN_VER="1.99.0"
 
-inherit cargo desktop edo git-r3 optfeature systemd udev xdg
+inherit cargo desktop edo fcaps git-r3 optfeature systemd udev xdg
 
 DESCRIPTION="Records P25, SmartNet, DMR and NXDN trunked systems from SDRs, with a web UI"
 HOMEPAGE="https://github.com/TrunkRecorder/trunk-recorder-pro"
@@ -29,6 +29,10 @@ BDEPEND="
 "
 
 DOCS=( README.md CHANGELOG.md )
+
+# Real-time priority for the radios' receive threads; without it they can
+# lose samples under load.
+FILECAPS=( cap_sys_nice usr/bin/trunk-pro )
 
 export npm_config_audit=false
 export npm_config_color=false
@@ -111,12 +115,18 @@ src_install() {
 }
 
 pkg_postinst() {
+	fcaps_pkg_postinst
 	udev_reload
 	xdg_pkg_postinst
 
 	elog "Users in the plugdev group (and the logged-in desktop user) can open"
 	elog "the SDRs. To run ${PN} headless as a user service:"
 	elog "  systemctl --user enable --now trunk-pro"
+	if use filecaps; then
+		elog "trunk-pro has CAP_SYS_NICE, so the dynamic loader ignores LD_LIBRARY_PATH:"
+		elog "point it at a UHD or SoapySDR outside the library path with TRUNK_PRO_UHD"
+		elog "or TRUNK_PRO_SOAPY instead."
+	fi
 	if ! use web; then
 		elog "Built without the web interface (USE=-web): configure it with its"
 		elog "config.json and run it with --start; the API and --ui folder still work."
