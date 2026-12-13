@@ -1,0 +1,21 @@
+# /etc/conf.d/trunk-pro
+
+# The user trunk-pro runs as: in the plugdev group, for the SDRs. Its settings
+# are in that user's ~/.config/trunk-pro and its recordings in
+# ~/TrunkRecorderPro, as when the user runs it. Required, and not root.
+# (Instead, link /etc/init.d/trunk-pro.<user> to trunk-pro: that runs as <user>.)
+TRUNK_PRO_USER=""
+
+# A config file other than ~/.config/trunk-pro/config.json. Its folder holds
+# that run's call store too.
+#TRUNK_PRO_CONFIG="/home/user/trunk-pro/config.json"
+
+# More options for trunk-pro serve. --start begins recording at once, like the
+# "Start recording when the app starts" setting. The interface listens on
+# localhost:8080; to reach it from another machine, turn signing in on first
+# (trunk-pro access add <name>, then trunk-pro access on), then add
+# --bind 0.0.0.0, or use an SSH tunnel: ssh -L 8080:localhost:8080 <host>
+#TRUNK_PRO_OPTS="--start"
+
+# Seconds it is given to finish the calls in progress when stopped.
+#TRUNK_PRO_STOP_TIMEOUT=60

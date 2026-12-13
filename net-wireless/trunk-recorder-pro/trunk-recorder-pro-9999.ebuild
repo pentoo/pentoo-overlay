@@ -105,6 +105,9 @@ src_install() {
 		packaging/linux/trunk-pro.service > "${T}/trunk-pro.service" || die
 	systemd_douserunit "${T}/trunk-pro.service"
 
+	newinitd "${FILESDIR}"/trunk-pro.initd trunk-pro
+	newconfd "${FILESDIR}"/trunk-pro.confd trunk-pro
+
 	if use web; then
 		domenu packaging/linux/trunk-pro.desktop
 		doicon -s 256 packaging/icons/trunk-pro.png
@@ -120,8 +123,11 @@ pkg_postinst() {
 	xdg_pkg_postinst
 
 	elog "Users in the plugdev group (and the logged-in desktop user) can open"
-	elog "the SDRs. To run ${PN} headless as a user service:"
-	elog "  systemctl --user enable --now trunk-pro"
+	elog "the SDRs. To run ${PN} headless as a service:"
+	elog "  systemd: systemctl --user enable --now trunk-pro"
+	elog "  OpenRC:  set TRUNK_PRO_USER in /etc/conf.d/trunk-pro, then"
+	elog "           rc-update add trunk-pro default && rc-service trunk-pro start"
+	elog "           (or link /etc/init.d/trunk-pro.<user> to trunk-pro, one per user)"
 	if use filecaps; then
 		elog "trunk-pro has CAP_SYS_NICE, so the dynamic loader ignores LD_LIBRARY_PATH:"
 		elog "point it at a UHD or SoapySDR outside the library path with TRUNK_PRO_UHD"
