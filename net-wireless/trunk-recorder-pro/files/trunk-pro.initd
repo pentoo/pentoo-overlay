@@ -1,0 +1,47 @@
+#!/sbin/openrc-run
+# Copyright 2026 Gentoo Authors
+# Distributed under the terms of the GNU General Public License v2
+
+description="Trunk Recorder Pro: records trunked and conventional radio systems from SDRs"
+
+# trunk-pro.<user> (a link to this script) runs as that user.
+if [ "${RC_SVCNAME}" != "${RC_SVCNAME#trunk-pro.}" ]; then
+	TRUNK_PRO_USER="${RC_SVCNAME#trunk-pro.}"
+fi
+
+supervisor="supervise-daemon"
+command="/usr/bin/trunk-pro"
+command_args="serve --no-open ${TRUNK_PRO_CONFIG:+--config ${TRUNK_PRO_CONFIG}} ${TRUNK_PRO_OPTS}"
+command_user="${TRUNK_PRO_USER}"
+# The RAM spool goes in RUNTIME_DIRECTORY when it is on tmpfs, as under systemd.
+supervise_daemon_args="--env RUNTIME_DIRECTORY=/run/${RC_SVCNAME}"
+output_log="/var/log/trunk-pro/${RC_SVCNAME}.log"
+error_log="${output_log}"
+respawn_delay=5
+respawn_max=5
+respawn_period=300
+# Calls in progress are finished and saved before it exits.
+retry="TERM/${TRUNK_PRO_STOP_TIMEOUT:-60}/KILL/5"
+# no_new_privs stays off: it would drop trunk-pro's file capability
+# (CAP_SYS_NICE, for its radios' real-time receive threads).
+
+depend() {
+	need localmount
+	use net
+	after bootmisc udev
+}
+
+start_pre() {
+	if [ -z "${TRUNK_PRO_USER}" ] || [ "${TRUNK_PRO_USER}" = root ]; then
+		eerror "Set TRUNK_PRO_USER in /etc/conf.d/${RC_SVCNAME} (a user in the plugdev"
+		eerror "group, not root), or run it as /etc/init.d/trunk-pro.<user>"
+		return 1
+	fi
+	if ! id "${TRUNK_PRO_USER}" >/dev/null 2>&1; then
+		eerror "No user ${TRUNK_PRO_USER}"
+		return 1
+	fi
+	checkpath -d -m 0700 -o "${TRUNK_PRO_USER}" "/run/${RC_SVCNAME}"
+	checkpath -d -m 0755 /var/log/trunk-pro
+	checkpath -f -m 0640 -o "${TRUNK_PRO_USER}" "${output_log}"
+}
