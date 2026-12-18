@@ -1,17 +1,16 @@
-# Copyright 1999-2024 Gentoo Foundation
+# Copyright 1999-2026 Gentoo Authors
 # Distributed under the terms of the GNU General Public License v2
 
 EAPI=8
 
 DESCRIPTION="things needed by pentoo for livecd only"
 HOMEPAGE="https://www.pentoo.org"
+S="${WORKDIR}"
 
 LICENSE="GPL-3"
 SLOT="0"
 KEYWORDS="~amd64 ~x86"
 IUSE="livecd"
-
-S="${WORKDIR}"
 
 PDEPEND="livecd? ( pentoo/pentoo-installer
 		app-admin/pwgen
@@ -35,7 +34,7 @@ src_install() {
 	newsbin "${FILESDIR}"/makemo-2020.3 makemo
 	newsbin "${FILESDIR}"/livecd-setpass-r13 livecd-setpass
 
-	newinitd "${FILESDIR}"/binary-driver-handler.initd-2023.2 binary-driver-handler
+	newinitd "${FILESDIR}"/binary-driver-handler.initd-2026.3 binary-driver-handler
 
 	exeinto /etc/skel/Desktop
 	#network manager shortcuts

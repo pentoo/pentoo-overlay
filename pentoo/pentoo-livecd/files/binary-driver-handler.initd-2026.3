@@ -172,111 +172,6 @@ start() {
     fi
   }
 
-  switch_to_fglrx() {
-    #remove oss
-    if lsmod | grep -iq radeon ; then
-      modprobe -r radeon || eerror "Unable to unload radeon"
-    fi
-
-    if [ ! -f "/lib/modules/$(uname -r)/video/fglrx.ko" ]; then
-      einfo "Building evil binary AMD driver..."
-      if ! eval FEATURES="-getbinpkg" ${run_merge} ati-drivers; then
-        eerror "Failed to build AMD driver, very sad..."
-        return
-      fi
-    fi
-    modprobe fglrx || FGLRX_FAILURE=yes
-    if [ "${FGLRX_FAILURE}" = "yes" ]; then
-      eerror "FGLRX binary driver failed to load, something went wrong. Falling back to open source radeon driver."
-      switch_to_radeon
-    else
-      einfo "Enabling evil binary ati driver..."
-      #blacklist the open drivers
-      #check for fglrx in the blacklist and remove it
-      unblacklist fglrx
-      #check for radeon in the blacklist and add it
-      blacklist radeon
-      #fix pax flags for hardened
-      handle_pax
-
-      /opt/bin/aticonfig --initial
-      einfo "Successfully switched to AMD binary GPU driver"
-      eend 0
-    fi
-  }
-
-  switch_to_radeon() {
-    #remove binary and insert oss
-    if lsmod | grep -iq radeon ; then
-      modprobe -r fglrx || eerror "Unable to unload fglrx."
-    fi
-    modprobe radeon || RADEON_FAILURE=yes
-    if [ "${RADEON_FAILURE}" = "yes" ] && [ "${FGLRX_FAILURE}" = "yes" ]; then
-      eerror "Both FGLRX binary driver and open source radeon driver failed. Please report this."
-      eend 1
-    elif [ "${RADEON_FAILURE}" = "yes" ]; then
-      eerror "Radeon driver failed to load, something went wrong. Please try the binary drivers."
-      eend 1
-    else
-      einfo "Enabling open source radeon driver..."
-      #blacklist the binary driver
-      #check for radeon in the blacklist and remove it
-      unblacklist radeon
-      #check for fglrx in the blacklist and add it
-      blacklist fglrx
-      eend 0
-    fi
-  }
-
-  handle_amd() {
-    einfo "Detected: amd gpu, please stand by..."
-    if [ "${NOBINDRIVERS}" = 1 ]; then
-      switch_to_radeon
-    else
-      if [ "$(uname -m)" = "x86_64" ]; then
-        amd_dcm="amd_dcm64"
-      elif [ "$(uname -m)" = "x86" ]; then
-        amd_dcm="amd_dcm32"
-      else
-        eerror "Unsupported arch."
-      fi
-
-      ATI_TARBALL="$(FETCHCOMMAND="false" RESUMECOMMAND="false" FEATURES="-getbinpkg" emerge --getbinpkg=n --color=n -f ati-drivers --nodeps 2> /dev/zero | \
-        grep "BLAKE2B SHA512 size ;-) ..." | awk '{print $2}' | head -n1)"
-
-      if [ -n "${ATI_TARBALL}" ]; then
-        cd "$(mktemp -d -t ati-detectXXXX)"
-
-        unzip -p "$(portageq envvar DISTDIR)/${ATI_TARBALL}" fglrx*/amd-driver-installer-*.run > amd-driver-installer.run
-        chmod +x amd-driver-installer.run
-        ./amd-driver-installer.run --extract ati-drivers
-
-        if [ -f ati-drivers/"${amd_dcm}" ]; then
-          cd ati-drivers
-          AMD_DCM_OUTPUT="$(./${amd_dcm} 2>&1)"
-          if [ "${AMD_DCM_OUTPUT}" = "Supported adapter detected." ]; then
-            switch_to_fglrx
-          elif [ "${AMD_DCM_OUTPUT}" = "./${amd_dcm}: No supported adapters detected" ]; then
-            eerror "User requested binary fglrx but there is no supported hardware present."
-            eerror "Falling back to OSS radeon driver."
-            switch_to_radeon
-          else
-            eerror "${amd_dcm} output is not as expected, please report this."
-          fi
-        else
-          eerror "Failed to unpack ${amd_dcm} from ati-drivers, please report this."
-          eend 1
-        fi
-
-      else
-        eerror "Missing ati-drivers distfile, please download it first or run \"/etc/init.d/binary-driver-handler aufs-module\""
-        eerror "before making the livecd to create an aufs-module which contains the needed distfiles."
-        eend 1
-      fi
-
-    fi
-  }
-
   handle_broadcom() {
     if [ "${NOBINDRIVERS}" = 1 ]; then
       einfo "Broadcom wifi devices detected but nobindrivers on command line prevents installing firmware automatically."
@@ -355,10 +250,6 @@ start() {
     #lspci | grep -iq "VGA.*NVIDIA"
     if lspci -d10de: | grep -qE 'VGA|3D controller'; then
       handle_nvidia
-      #check for AMD GPU
-      #lspci | grep -iq "VGA.*Radeon"
-      #elif $(lspci -d1002: | grep -q VGA); then
-      #	handle_amd
     fi
     eend 0
   fi
@@ -372,9 +263,8 @@ aufs_module() {
   DEST=/usr/src/pentoo/livecd/trunk/isoroot/modules
 
   mkdir -p "${T}"/distfiles/rootfs/usr/portage/distfiles/
-  DISTDIR="${T}"/distfiles/ emerge -FO ati-drivers
   DISTDIR="${T}"/dev/shm/distfiles/ emerge -FO nvidia-drivers
-  cp "${T}"/distfiles/{*[Ll]inux*,xvba*} "${T}"/distfiles/rootfs/usr/portage/distfiles
+  cp "${T}"/distfiles/*[Ll]inux* "${T}"/distfiles/rootfs/usr/portage/distfiles
   chown portage:portage -R "${T}"/distfiles/rootfs/usr/portage
   mksquashfs "${T}/distfiles/rootfs/" "${DEST}/zdistfiles-$(date '+%Y%m%d').lzm" -comp xz -b 1048576 -Xdict-size 1048576 -no-recovery -noappend
 
