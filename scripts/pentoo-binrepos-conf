@@ -10,7 +10,7 @@ set -euo pipefail
 
 ROOT=${ROOT:-/}
 verify_signature=false
-match=${PENTOO_BINHOST_MATCH:-'^https://(pentoo\.glpgs\.io|ftp\.acc\.umu\.se/mirror/pentoo\.ch|pentoo\.osuosl\.org|(www\.)?pentoo\.ch/isos)/'}
+match=${PENTOO_BINHOST_MATCH:-'^https://(ftp\.acc\.umu\.se/mirror/pentoo\.ch|pentoo\.osuosl\.org|(www\.)?pentoo\.ch/isos)/'}
 dir=${ROOT%/}/etc/portage/binrepos.conf
 conf=${dir}/pentoo-binhost.conf
 

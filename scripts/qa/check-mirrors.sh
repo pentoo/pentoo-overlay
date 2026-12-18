@@ -13,7 +13,7 @@
 set -euo pipefail
 
 primary=${PRIMARY:-pentoo.ch=https://www.pentoo.ch/isos/Packages/}
-read -ra mirrors <<< "${MIRRORS:-glpgs=https://pentoo.glpgs.io/Packages/ umu=https://ftp.acc.umu.se/mirror/pentoo.ch/Packages/ osuosl=https://pentoo.osuosl.org/Packages/}"
+read -ra mirrors <<< "${MIRRORS:-umu=https://ftp.acc.umu.se/mirror/pentoo.ch/Packages/ osuosl=https://pentoo.osuosl.org/Packages/}"
 max_lag=${MAX_LAG:-86400}
 max_age=${MAX_AGE:-259200}
 now=${NOW:-$(date +%s)}
