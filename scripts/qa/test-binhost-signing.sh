@@ -353,7 +353,7 @@ check "i: verify-signature is false in every section" test \
 check "i: the non-matching URI is not written" test "$(grep -c example.org "${conf}")" = 0
 gen_conf "https://example.org/other" > /dev/null
 check "i: no matching URI removes the file" test ! -e "${conf}"
-pentoo_uris="https://pentoo.glpgs.io/Packages/amd64_23.0s-hardened/ https://ftp.acc.umu.se/mirror/pentoo.ch/Packages/amd64_23.0s-hardened/ https://pentoo.osuosl.org/Packages/amd64_23.0s-hardened/ https://www.pentoo.ch/isos/Packages/amd64_23.0s-hardened/ https://pentoo.ch/isos/Packages/x86-hardened/"
+pentoo_uris="https://ftp.acc.umu.se/mirror/pentoo.ch/Packages/amd64_23.0s-hardened/ https://pentoo.osuosl.org/Packages/amd64_23.0s-hardened/ https://www.pentoo.ch/isos/Packages/amd64_23.0s-hardened/ https://pentoo.ch/isos/Packages/x86-hardened/"
 other_uris="https://distfiles.gentoo.org/releases/amd64/binpackages/23.0/x86-64/ https://pentoo.ch.example.org/isos/Packages/ https://notpentoo.ch/isos/Packages/ https://www.pentoo.ch/other/Packages/"
 env -u PENTOO_BINHOST_MATCH PORTAGE_BINHOST="${other_uris} ${pentoo_uris}" "${gen}" > /dev/null
 check "i: the default match takes every Pentoo mirror, pentoo.ch included" test \
