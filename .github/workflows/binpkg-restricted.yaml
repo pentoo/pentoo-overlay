@@ -1,0 +1,44 @@
+name: binpkg-restricted
+on:
+  pull_request:
+    branches:
+      - master
+    paths:
+      - scripts/qa/check-binpkg-restricted
+      - scripts/qa/test-check-binpkg-restricted.sh
+      - profiles/pentoo/base/make.defaults
+      - profiles/pentoo/overlay/make.defaults
+      - .github/workflows/binpkg-restricted.yaml
+  push:
+    branches: [master]
+    paths:
+      - scripts/qa/check-binpkg-restricted
+      - scripts/qa/test-check-binpkg-restricted.sh
+      - profiles/pentoo/base/make.defaults
+      - profiles/pentoo/overlay/make.defaults
+      - .github/workflows/binpkg-restricted.yaml
+
+permissions:
+  contents: read
+
+jobs:
+  binpkg-restricted:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+
+      - name: Shellcheck
+        run: scripts/qa/annotated Shellcheck shellcheck -f gcc scripts/qa/test-check-binpkg-restricted.sh
+
+      - name: Test in a stage3 container
+        run: |
+          docker create --name portage gentoo/portage
+          scripts/qa/annotated "Binpkg restricted test" docker run --rm --volumes-from portage -v "$PWD":/src:ro -w /src gentoo/stage3 scripts/qa/test-check-binpkg-restricted.sh
+
+      - name: Check the Pentoo profiles
+        run: |
+          for p in pentoo/hardened/linux/amd64/23.0/split-usr pentoo/overlay/linux/amd64/23.0/split-usr; do
+            scripts/qa/annotated "Binpkg restricted check" docker run --rm --volumes-from portage -v "$PWD":/src:ro -w /src -e FEATURES="-ipc-sandbox -network-sandbox -pid-sandbox" gentoo/stage3 scripts/qa/check-binpkg-restricted --profile "profiles/${p}" || rc=1
+          done
+          exit "${rc:-0}"

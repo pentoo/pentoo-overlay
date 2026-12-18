@@ -25,6 +25,13 @@ RUN time egencache --update --repo=pentoo --jobs="$(nproc)" > /tmp/egencache.out
     exit 1; \
   fi; \
   exit "${rc}"
+# Packages that build kernel modules must never become binpkgs, on the image's
+# profile and on the overlay add-on profile.
+RUN export FEATURES="-ipc-sandbox -network-sandbox -pid-sandbox"; \
+  /var/db/repos/pentoo/scripts/qa/check-binpkg-restricted --profile /etc/portage/make.profile; \
+  rc=$?; \
+  /var/db/repos/pentoo/scripts/qa/check-binpkg-restricted --profile /var/db/repos/pentoo/profiles/pentoo/overlay/linux/amd64/23.0/split-usr || rc=1; \
+  exit "${rc}"
 # test install pentoo/pentoo
 # An update whose dependencies are masked is only a warning, since the
 # installed version is kept, but a stage built from scratch fails on it.

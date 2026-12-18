@@ -1,2 +1,3 @@
 sys-kernel/genkernel crypt cryptsetup
+sys-kernel/installkernel dracut grub
 sys-kernel/linux-firmware compress-zstd deduplicate initramfs

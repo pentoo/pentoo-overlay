@@ -1,0 +1,237 @@
+#!/usr/bin/env python3
+"""Check that kernel-module packages never become binpkgs.
+
+A package that builds kernel modules (inherits linux-mod-r1, linux-mod or
+kernel-build) must be in PENTOO_BINPKG_RESTRICTED: its modules are tied to the
+kernel and, with Pentoo's global USE=modules-sign, to the signing key of the
+machine that built that kernel.  The profile must also hand the list to emerge
+through EMERGE_DEFAULT_OPTS, as both --buildpkg-exclude and --usepkg-exclude.
+
+Looked at: every package in REPO and everything pentoo/pentoo can pull in
+through any USE conditional (recursing through pentoo/* and virtual/*), which
+count if they inherit a module eclass (with optional modules, only if the
+profile enables them), and every installed package, which counts if it
+installed a module.
+
+usage: check-binpkg-restricted [--profile DIR] [REPO]
+
+With --profile, the check runs on that profile alone, without the system's
+make.conf and package.* files, so it shows what the profile itself sets; the
+repository the profile is in is used in place of a configured one.
+Prints one FAIL line per problem and exits 1 if there are any.
+"""
+
+import argparse
+import os
+import re
+import shlex
+import shutil
+import sys
+import tempfile
+
+MODULE_ECLASSES = {"linux-mod", "linux-mod-r1", "kernel-build"}
+EXCLUDE_OPTS = ("--buildpkg-exclude", "--usepkg-exclude")
+MODULE_FILE = re.compile(r"^obj /lib/modules/\S+\.ko(\.\w+)? ")
+OPTIONAL_IUSE = re.compile(r"^\s*MODULES_OPTIONAL_IUSE=[\"']?\+?([\w-]+)", re.MULTILINE)
+DEP_KEYS = ["EAPI", "DEPEND", "RDEPEND", "PDEPEND", "BDEPEND", "IDEPEND"]
+
+
+def profile_configroot(profile):
+    root = tempfile.mkdtemp(prefix="check-binpkg-restricted.")
+    etc = os.path.join(root, "etc", "portage")
+    os.makedirs(etc)
+    os.symlink(os.path.realpath(profile), os.path.join(etc, "make.profile"))
+    repos_conf = os.path.join(etc, "repos.conf")
+    if os.path.isdir("/etc/portage/repos.conf"):
+        shutil.copytree("/etc/portage/repos.conf", repos_conf)
+    else:
+        os.makedirs(repos_conf)
+        if os.path.isfile("/etc/portage/repos.conf"):
+            shutil.copy("/etc/portage/repos.conf", os.path.join(repos_conf, "system.conf"))
+    # the repository the profile is in, so a checkout works without setup
+    d = os.path.realpath(profile)
+    while d != os.path.dirname(d):
+        name_file = os.path.join(d, "profiles", "repo_name")
+        if os.path.isfile(name_file):
+            with open(name_file) as fh, open(os.path.join(repos_conf, "zz-profile-repo.conf"), "w") as out:
+                out.write(f"[{fh.read().strip()}]\nlocation = {d}\n")
+            break
+        d = os.path.dirname(d)
+    return root
+
+
+def inherit_names(text):
+    names = set()
+    for line in text.splitlines():
+        m = re.match(r"\s*inherit\s+(.*)", line)
+        if m:
+            names.update(m.group(1).split("#")[0].split())
+    return names
+
+
+def module_eclass_names(eclass_dirs):
+    # eclasses that pull in a module eclass, directly or through another one
+    inherits = {}
+    for d in eclass_dirs:
+        if not os.path.isdir(d):
+            continue
+        for f in os.listdir(d):
+            if f.endswith(".eclass"):
+                with open(os.path.join(d, f), errors="replace") as fh:
+                    inherits.setdefault(f[: -len(".eclass")], set()).update(inherit_names(fh.read()))
+    names = set(MODULE_ECLASSES)
+    changed = True
+    while changed:
+        changed = False
+        for name, parents in inherits.items():
+            if name not in names and parents & names:
+                names.add(name)
+                changed = True
+    return names
+
+
+def installed_modules(vardb, cpv):
+    # an installed package counts only if it installed modules: one with
+    # optional modules (MODULES_OPTIONAL_IUSE) may have been built without them
+    try:
+        with open(os.path.join(vardb.getpath(cpv), "CONTENTS"), errors="replace") as fh:
+            return any(MODULE_FILE.search(line) for line in fh)
+    except OSError:
+        return False
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("--profile", help="profile directory to check instead of the system's configuration")
+    parser.add_argument("repo", nargs="?", default="pentoo")
+    args = parser.parse_args()
+
+    configroot = None
+    if args.profile:
+        configroot = profile_configroot(args.profile)
+        os.environ["PORTAGE_CONFIGROOT"] = configroot
+
+    import portage
+    from portage.dep import Atom, use_reduce
+    from portage._sets.base import WildcardPackageSet
+
+    settings = portage.settings
+    portdb = portage.db[portage.root]["porttree"].dbapi
+    vardb = portage.db[portage.root]["vartree"].dbapi
+    problems = []
+
+    repo_path = portdb.getRepositoryPath(args.repo)
+    if not repo_path:
+        print(f"FAIL: repository {args.repo} is not configured")
+        return 1
+
+    # where the list is set, so the CI annotation lands on the file to change
+    where = "PENTOO_BINPKG_RESTRICTED"
+    for p in reversed(settings.profiles):
+        f = os.path.join(p, "make.defaults")
+        if os.path.isfile(f) and "PENTOO_BINPKG_RESTRICTED=" in open(f, errors="replace").read():
+            f = os.path.realpath(f)
+            where = os.path.relpath(f, repo_path) if f.startswith(os.path.realpath(repo_path) + os.sep) else f
+            break
+
+    restricted = settings.get("PENTOO_BINPKG_RESTRICTED", "").split()
+    if not restricted:
+        problems.append(f"FAIL: {where}: PENTOO_BINPKG_RESTRICTED is empty")
+    opts = shlex.split(settings.get("EMERGE_DEFAULT_OPTS", ""))
+    for opt in EXCLUDE_OPTS:
+        given = []
+        for i, o in enumerate(opts):
+            if o == opt and i + 1 < len(opts):
+                given += opts[i + 1].split()
+            elif o.startswith(opt + "="):
+                given += o.split("=", 1)[1].split()
+        missing = [a for a in restricted if a not in given]
+        if missing:
+            problems.append(
+                f"FAIL: {where}: EMERGE_DEFAULT_OPTS does not pass {len(missing)} PENTOO_BINPKG_RESTRICTED "
+                f"entries to {opt} (EMERGE_DEFAULT_OPTS is: {settings.get('EMERGE_DEFAULT_OPTS', '')})"
+            )
+    restricted_set = WildcardPackageSet(restricted)
+
+    eclass_dirs = [os.path.join(r.location, "eclass") for r in portdb.repositories]
+    module_names = module_eclass_names(eclass_dirs)
+    name_re = re.compile(r"(?<![\w-])(" + "|".join(re.escape(n) for n in sorted(module_names)) + r")(?![\w-])")
+
+    pkg_settings = portage.config(clone=settings)
+
+    def ebuild_is_module(cpv):
+        path = portdb.findname(cpv)
+        if not path:
+            return False
+        with open(path, errors="replace") as fh:
+            text = fh.read()
+        if not name_re.search(text):
+            return False
+        try:
+            inherited = portdb.aux_get(cpv, ["INHERITED"])[0].split()
+        except KeyError:
+            problems.append(f"FAIL: {os.path.relpath(path, repo_path) if path.startswith(repo_path) else path}: "
+                            f"can't read the metadata of {cpv}")
+            return False
+        if not MODULE_ECLASSES & set(inherited):
+            return False
+        # with --binpkg-respect-use, a binpkg built without the optional
+        # modules is never used where they are enabled
+        m = OPTIONAL_IUSE.search(text)
+        if m:
+            pkg_settings.setcpv(portdb._pkg_str(cpv, None), mydb=portdb)
+            return m.group(1) in pkg_settings["PORTAGE_USE"].split()
+        return True
+
+    via = {cp: f"in {args.repo}" for cp in portdb.cp_all(trees=[repo_path])}
+    for cp in vardb.cp_all():
+        via.setdefault(cp, "installed")
+
+    todo = ["pentoo/pentoo"]
+    walked = set()
+    while todo:
+        cp = todo.pop()
+        if cp in walked:
+            continue
+        walked.add(cp)
+        for cpv in portdb.cp_list(cp):
+            try:
+                meta = dict(zip(DEP_KEYS, portdb.aux_get(cpv, DEP_KEYS)))
+            except KeyError:
+                problems.append(f"FAIL: {where}: can't read the metadata of {cpv}")
+                continue
+            for key in DEP_KEYS[1:]:
+                for atom in use_reduce(meta[key], matchall=True, flat=True, token_class=Atom, eapi=meta["EAPI"]):
+                    if not isinstance(atom, Atom) or atom.blocker:
+                        continue
+                    via.setdefault(atom.cp, f"pulled in by {cp}")
+                    if atom.cp.startswith(("pentoo/", "virtual/")):
+                        todo.append(atom.cp)
+
+    for cp in sorted(via):
+        found = None
+        for cpv in portdb.cp_list(cp):
+            if ebuild_is_module(cpv):
+                found = portdb._pkg_str(cpv, None)
+                break
+        if found is None:
+            for cpv in vardb.cp_list(cp):
+                if installed_modules(vardb, cpv):
+                    found = vardb._pkg_str(cpv, None)
+                    break
+        if found is not None and not restricted_set.findAtomForPackage(found):
+            problems.append(
+                f"FAIL: {where}: {cp} ({via[cp]}) builds kernel modules but is not in PENTOO_BINPKG_RESTRICTED"
+            )
+
+    if configroot:
+        shutil.rmtree(configroot, ignore_errors=True)
+    for p in problems:
+        print(p)
+    if not problems:
+        print(f"ok   {len(via)} packages checked, every kernel-module package is in PENTOO_BINPKG_RESTRICTED")
+    return 1 if problems else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -12,14 +12,18 @@ FCFLAGS="${FCFLAGS} -frecord-gcc-switches"
 #for major use of binpkgs, we need to "fix" a few of gentoo's flaws:
 #a package built against kernel A will attempt to be used even when remerging on kernel B (often to hilarious consequences)
 #so we will define a long list of such packages and exclude them from being built and used (catch it on both ends to avoid issues)
-PENTOO_BINPKG_RESTRICTED="sys-kernel/ax88179_178a x11-drivers/ati-drivers x11-drivers/nvidia-drivers sys-fs/zfs-kmod sys-kernel/spl \
+#with USE=modules-sign, a kernel only loads modules signed by the machine that built it, and binpkgs never carry that key;
+#scripts/qa/check-binpkg-restricted fails CI when a package that builds kernel modules is missing here
+PENTOO_BINPKG_RESTRICTED="sys-kernel/pentoo-kernel sys-kernel/gentoo-kernel sys-kernel/vanilla-kernel sys-kernel/pf_ring-kmod dev-util/chipsec \
+			net-wireless/nrc7292 net-wireless/rtl8852bu_morrownr net-wireless/rtl88x2bu_morrownr \
+			sys-kernel/ax88179_178a x11-drivers/ati-drivers x11-drivers/nvidia-drivers sys-fs/zfs-kmod sys-kernel/spl \
 			sys-power/bbswitch pentoo/pentoo-installer x11-drivers/xf86-video-virtualbox app-emulation/virtualbox-guest-additions \
 			app-emulation/virtualbox-modules app-emulation/vmware-modules app-emulation/open-vm-tools sys-kernel/genkernel dev-python/certifi \
 			sys-kernel/pentoo-sources dev-python/twisted-web net-analyzer/metasploit sci-libs/lapack-reference x11-base/xorg-drivers app-admin/genmenu \
       net-wireless/rtl8812au_aircrack-ng pentoo/pentoo pentoo/pentoo-system media-libs/libepoxy net-wireless/gr-ieee802154"
 EMERGE_DEFAULT_OPTS="${EMERGE_DEFAULT_OPTS} --ask-enter-invalid --keep-going=y --binpkg-respect-use=y --tree --verbose --autounmask=n"
 EMERGE_DEFAULT_OPTS="${EMERGE_DEFAULT_OPTS} --buildpkg-exclude \"${PENTOO_BINPKG_RESTRICTED}\" --usepkg-exclude \"${PENTOO_BINPKG_RESTRICTED}\""
-EMERGE_DEFAULT_OPTS="--quiet-build"
+EMERGE_DEFAULT_OPTS="${EMERGE_DEFAULT_OPTS} --quiet-build"
 
 XFCE_PLUGINS="${XFCE_PLUGINS} brightness menu logout trash"
 

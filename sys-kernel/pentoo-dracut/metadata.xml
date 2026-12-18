@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE pkgmetadata SYSTEM "https://www.gentoo.org/dtd/metadata.dtd">
+<pkgmetadata>
+	<longdescription>
+		pentoo-genkernel-crypt lets a dracut initramfs unlock an encrypted root that
+		pentoo-installer set up for genkernel: it turns genkernel's crypt_root=,
+		root_key=, root_keydev= and real_root= boot parameters into the
+		equivalent rd.luks options, and adds crypt-gpg for the GPG-encrypted key.
+	</longdescription>
+	<upstream>
+		<remote-id type="github">pentoo/pentoo-overlay</remote-id>
+	</upstream>
+</pkgmetadata>
