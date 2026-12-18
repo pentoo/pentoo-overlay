@@ -1,18 +1,17 @@
-# Copyright 1999-2025 Gentoo Authors
+# Copyright 1999-2026 Gentoo Authors
 # Distributed under the terms of the GNU General Public License v2
 
 EAPI=8
 
-KEYWORDS="~amd64 ~arm ~x86"
 DESCRIPTION="Pentoo meta ebuild to install system"
 HOMEPAGE="https://www.pentoo.org"
-SLOT="0"
-LICENSE="GPL-3"
-
-IUSE_VIDEO_CARDS="video_cards_nvidia video_cards_virtualbox video_cards_vmware"
-IUSE="+2fa livecd-stage1 pentoo-in-a-container pentoo-minimal pentoo pentoo-extra pentoo-full qemu windows-compat pcmcia +subversion ${IUSE_VIDEO_CARDS}"
-
 S="${WORKDIR}"
+
+LICENSE="GPL-3"
+SLOT="0"
+KEYWORDS="~amd64 ~x86"
+IUSE_VIDEO_CARDS="video_cards_nvidia video_cards_vmware"
+IUSE="+2fa livecd-stage1 pentoo-in-a-container pentoo-minimal pentoo pentoo-extra pentoo-full qemu windows-compat pcmcia +subversion ${IUSE_VIDEO_CARDS}"
 
 #the core packages/requirements to make pentoo work
 PDEPEND="pentoo? ( pentoo/pentoo-core )"
@@ -21,13 +20,12 @@ PDEPEND="pentoo? ( pentoo/pentoo-core )"
 PDEPEND="${PDEPEND}
 	qemu? ( app-emulation/virt-manager
 		!livecd-stage1? ( sys-apps/usermode-utilities ) )
-	video_cards_vmware? ( !livecd-stage1? ( app-emulation/open-vm-tools ) )
+	video_cards_vmware? ( !livecd-stage1? ( elibc_glibc? ( app-emulation/open-vm-tools ) ) )
 	!livecd-stage1? (
 		!pentoo-minimal? ( !pentoo-in-a-container? ( sys-apps/fwupd ) )
-		video_cards_virtualbox? ( app-emulation/virtualbox-guest-additions )
 	)
 	2fa? (
-		app-crypt/yubikey-manager
+		amd64? ( app-crypt/yubikey-manager )
 		app-crypt/ccid
 		app-crypt/libu2f-host
 		app-crypt/libu2f-server
