@@ -486,6 +486,18 @@ profile_and_sync() {
   check_profile
 }
 
+restrict_dmcrypt_keys() {
+  #pentoo-installer wrote /etc/keys/* readable by everyone until 2026-12
+  [ -f /etc/conf.d/dmcrypt ] || return 0
+  local keyfile
+  sed -nE "s/^[[:space:]]*key=['\"]?([^'\":]+).*/\1/p" /etc/conf.d/dmcrypt | while IFS= read -r keyfile; do
+    if [ -f "${keyfile}" ] && [ -n "$(find "${keyfile}" -maxdepth 0 -perm /077)" ]; then
+      printf "Making the disk encryption key %s readable by root only\n" "${keyfile}"
+      chmod go-rwx "${keyfile}"
+    fi
+  done
+}
+
 main_checks() {
   setup_env
   #if [ -z "${clst_target}" ]; then
@@ -518,6 +530,7 @@ main_checks() {
         check_profile
       fi
     fi
+    restrict_dmcrypt_keys
   fi
 
   #deep checks for python, including fix
