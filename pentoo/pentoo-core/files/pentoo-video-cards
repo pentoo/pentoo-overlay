@@ -234,7 +234,7 @@ trap 'rm -rf "${tmp}"' EXIT
 # header line and the VIDEO_CARDS line delimit the block when --write replaces it.
 print_block() {
 	local f e n
-	echo "# VIDEO_CARDS from pentoo-video-cards (scripts/ in the pentoo overlay). It replaces the"
+	echo "# VIDEO_CARDS from pentoo-video-cards (pentoo-core). It replaces the"
 	echo "# profile's list, so it covers every GPU found:"
 	if [ "${#found[@]}" = 0 ]; then
 		echo "#   no GPU found, so only the CPU renderer (llvmpipe) is built"

@@ -11,7 +11,7 @@ LLVM_TARGETS="X86"
 
 # Added to the gentoo parents' "dummy fbdev vesa amdgpu radeonsi radeon intel
 # nouveau", so the livecd drives as many GPUs as possible.  Installs can narrow
-# it with scripts/pentoo-video-cards.
+# it with pentoo-video-cards (pentoo-core).
 #   radeon: Radeons before GCN (mesa's r300 and r600 drivers), and
 #     xf86-video-ati, which radeonsi pulls in and which needs libdrm[radeon]
 #   i915: mesa's driver for Intel GMA 900 to 3100 (Gen3); intel covers Gen4 on

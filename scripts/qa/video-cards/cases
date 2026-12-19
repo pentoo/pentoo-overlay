@@ -1,4 +1,4 @@
-# Test cases for scripts/pentoo-video-cards, read by scripts/qa/test-video-cards.sh
+# Test cases for pentoo/pentoo-core/files/pentoo-video-cards, read by scripts/qa/test-video-cards.sh
 # (expected output) and scripts/qa/video-cards-resolve.sh (every VIDEO_CARDS
 # value here must resolve on the Pentoo profile).
 #

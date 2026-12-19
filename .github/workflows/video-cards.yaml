@@ -6,7 +6,7 @@ on:
     branches:
       - master
     paths:
-      - scripts/pentoo-video-cards
+      - pentoo/pentoo-core/files/pentoo-video-cards
       - scripts/qa/test-video-cards.sh
       - scripts/qa/video-cards-resolve.sh
       - scripts/qa/video-cards/**
@@ -19,7 +19,7 @@ on:
   push:
     branches: [master]
     paths:
-      - scripts/pentoo-video-cards
+      - pentoo/pentoo-core/files/pentoo-video-cards
       - scripts/qa/test-video-cards.sh
       - scripts/qa/video-cards-resolve.sh
       - scripts/qa/video-cards/**
@@ -45,7 +45,7 @@ jobs:
         uses: actions/checkout@v7
 
       - name: Shellcheck
-        run: scripts/qa/annotated Shellcheck shellcheck -f gcc scripts/pentoo-video-cards scripts/qa/test-video-cards.sh scripts/qa/video-cards-resolve.sh
+        run: scripts/qa/annotated Shellcheck shellcheck -f gcc pentoo/pentoo-core/files/pentoo-video-cards scripts/qa/test-video-cards.sh scripts/qa/video-cards-resolve.sh
 
       - name: Test pentoo-video-cards
         run: scripts/qa/annotated "Video cards test" scripts/qa/test-video-cards.sh
