@@ -7,13 +7,58 @@
 # A VIDEO_CARDS line in make.conf replaces the profile's list instead of adding
 # to it, so every GPU in the machine has to be covered.
 #
+# Usage: pentoo-video-cards [--root DIR] [--write | --nvidia]
+#
+#   --root DIR  the system whose config is read and written (default /)
+#   --write     instead of printing, put the block in DIR/etc/portage/make.conf
+#               (a file, or a directory with the block in make.conf/pentoo-video-cards),
+#               comment out any other VIDEO_CARDS line there, and keep the
+#               package.mask atoms the GPUs need in
+#               DIR/etc/portage/profile/package.mask (a file, or a directory
+#               with pentoo-video-cards in it); rerunning is idempotent
+#   --nvidia    print one word and nothing else: 580 if an NVIDIA card needs the
+#               580 driver branch, else current if an NVIDIA card works with the
+#               current branch, else none; not combined with --write
+#
 # SYSFS, PCI_IDS and ARCH override the sysfs root, the pci.ids file and the
-# machine architecture (uname -m), for testing.
+# machine architecture (uname -m), for testing; --root only moves the config.
 #
 # scripts/qa/test-video-cards.sh tests this script, and
 # scripts/qa/video-cards-resolve.sh checks the device lists and every
 # VIDEO_CARDS value below against the current gentoo and pentoo trees.
 set -euo pipefail
+
+usage() {
+	echo "Usage: ${0##*/} [--root DIR] [--write | --nvidia]" >&2
+	exit 2
+}
+
+root=/
+write=
+nvidia=
+while [ "$#" -gt 0 ]; do
+	case $1 in
+	--write) write=1 ;;
+	--nvidia) nvidia=1 ;;
+	--root)
+		[ "$#" -ge 2 ] || usage
+		root=$2
+		shift
+		;;
+	--root=*) root=${1#--root=} ;;
+	*) usage ;;
+	esac
+	shift
+done
+if [ -n "${write}" ] && [ -n "${nvidia}" ]; then
+	echo "${0##*/}: --nvidia and --write can't be combined" >&2
+	exit 2
+fi
+[ -n "${root}" ] || usage
+root=${root%/}
+make_conf=${root}/etc/portage/make.conf
+package_mask=${root}/etc/portage/profile/package.mask
+mask_marker="# added by pentoo-video-cards"
 
 sysfs=${SYSFS:-/sys}
 arch=${ARCH:-$(uname -m)}
@@ -54,6 +99,10 @@ has_word() {
 	[[ ${list} == *" ${1} "* ]]
 }
 
+add_mask() {
+	has_word "$1" "${masks[*]:-}" || masks+=("$1")
+}
+
 # Prints "vendor name<TAB>device name" from pci.ids; either may be empty.
 pci_name() {
 	[ -n "${pci_ids}" ] || return 0
@@ -75,6 +124,7 @@ no_driver="no driver needed, the kernel's modesetting driver is used"
 declare -A want=()
 found=()
 notes=()
+masks=()
 nvidia_mask=
 legacy_nvidia=
 current_nvidia=
@@ -100,7 +150,8 @@ for dev in "${sysfs}"/bus/pci/devices/*; do
 			cards="intel i915"
 			notes+=("i915: Mesa's driver for the Gen3 GPU ${label} (GMA 900 to 3100 class); intel is needed with it for libdrm")
 		elif has_word "${device}" "${intel_gen8_11}"; then
-			notes+=("OpenCL on ${label} needs the legacy runtime: echo '>=dev-libs/intel-compute-runtime-25' >> /etc/portage/package.mask")
+			add_mask ">=dev-libs/intel-compute-runtime-25"
+			notes+=("OpenCL on ${label} needs the legacy runtime: >=dev-libs/intel-compute-runtime-25 belongs in /etc/portage/profile/package.mask, and pentoo-video-cards --write adds it")
 		fi
 		;;
 	1002)
@@ -146,7 +197,8 @@ elif [ -n "${legacy_nvidia}" ]; then
 	notes+=("nouveau: open source driver for ${legacy_nvidia%; }, which only nvidia-drivers versions gentoo masks or no longer has support (no CUDA)")
 fi
 if [ -n "${nvidia_mask}" ]; then
-	notes+=("${nvidia_mask} is only supported up to the 580 driver branch: echo '>=x11-drivers/nvidia-drivers-${nvidia_last_580}' >> /etc/portage/package.mask")
+	add_mask ">=x11-drivers/nvidia-drivers-${nvidia_last_580}"
+	notes+=("${nvidia_mask} is only supported up to the 580 driver branch: >=x11-drivers/nvidia-drivers-${nvidia_last_580} belongs in /etc/portage/profile/package.mask, and pentoo-video-cards --write adds it")
 fi
 
 explain=(
@@ -163,18 +215,208 @@ for c in "${order[@]}"; do
 done
 value=${value# }
 
-echo "# VIDEO_CARDS from pentoo-video-cards (scripts/ in the pentoo overlay). It replaces the"
-echo "# profile's list, so it covers every GPU found:"
-if [ "${#found[@]}" = 0 ]; then
-	echo "#   no GPU found, so only the CPU renderer (llvmpipe) is built"
+
+if [ -n "${nvidia}" ]; then
+	if [ -n "${nvidia_mask}" ]; then
+		echo 580
+	elif [ -n "${current_nvidia}" ]; then
+		echo current
+	else
+		echo none
+	fi
+	exit 0
 fi
-for f in "${found[@]}"; do
-	echo "#   ${f}"
-done
-for e in "${explain[@]}"; do
-	[ -n "${want[${e%%:*}]:-}" ] && echo "# ${e#*:}"
-done
-for n in "${notes[@]}"; do
-	echo "# ${n}"
-done
-echo "VIDEO_CARDS=\"${value}\""
+
+tmp=$(mktemp -d)
+trap 'rm -rf "${tmp}"' EXIT
+
+# print_block [stray file]...: the comments and the VIDEO_CARDS line. The
+# header line and the VIDEO_CARDS line delimit the block when --write replaces it.
+print_block() {
+	local f e n
+	echo "# VIDEO_CARDS from pentoo-video-cards (scripts/ in the pentoo overlay). It replaces the"
+	echo "# profile's list, so it covers every GPU found:"
+	if [ "${#found[@]}" = 0 ]; then
+		echo "#   no GPU found, so only the CPU renderer (llvmpipe) is built"
+	fi
+	for f in "${found[@]}"; do
+		echo "#   ${f}"
+	done
+	for e in "${explain[@]}"; do
+		[ -n "${want[${e%%:*}]:-}" ] && echo "# ${e#*:}"
+	done
+	for n in "${notes[@]}"; do
+		echo "# ${n}"
+	done
+	for f in "$@"; do
+		echo "# the uncommented VIDEO_CARDS line in ${f} will be commented out by pentoo-video-cards --write"
+	done
+	echo "VIDEO_CARDS=\"${value}\""
+}
+
+# conf_awk copies stdin to stdout. Every uncommented VIDEO_CARDS= line is
+# commented out, after a line saying so, except in a block this script wrote
+# (a header comment line, comment lines, a VIDEO_CARDS= line): with blocks=1
+# that is replaced by the file at blockfile, and with append=1 the block goes
+# at the end if there was none. With check=1 nothing is printed, and the exit
+# status is 0 if a line would be commented out.
+conf_awk=$(
+	cat << 'EOF'
+function out(s) { if (!check) print s }
+function emit_block(   l) {
+	if (check) return
+	while ((getline l < blockfile) > 0) out(l)
+	close(blockfile)
+}
+function flush(   i) {
+	for (i = 1; i <= nb; i++) out(buf[i])
+	nb = 0
+	inblk = 0
+}
+{
+	if (inblk) {
+		if ($0 ~ /^VIDEO_CARDS=/) {
+			nb = 0
+			inblk = 0
+			if (!done) { emit_block(); done = 1 }
+			next
+		}
+		if ($0 ~ /^#/) { buf[++nb] = $0; next }
+		flush()
+	}
+	if (blocks && $0 ~ /^# VIDEO_CARDS from pentoo-video-cards/) {
+		inblk = 1
+		buf[nb = 1] = $0
+		next
+	}
+	if ($0 ~ /^[ \t]*VIDEO_CARDS=/) {
+		found = 1
+		out("# commented out by pentoo-video-cards:")
+		out("#" $0)
+		next
+	}
+	out($0)
+}
+END {
+	if (inblk) flush()
+	if (append && !done) {
+		if (NR > 0) out("")
+		emit_block()
+	}
+	exit !found
+}
+EOF
+)
+
+# conf_files lists the files of make.conf that may hold a VIDEO_CARDS line.
+conf_files() {
+	if [ -d "${make_conf}" ]; then
+		find -L "${make_conf}" -type f ! -name '.*' ! -name '*~' ! -path "${make_conf}/pentoo-video-cards" | sort
+	elif [ -e "${make_conf}" ]; then
+		echo "${make_conf}"
+	fi
+}
+
+# install_file SRC DST replaces DST with SRC through a temporary file next to
+# DST, keeping DST's mode, and fails if nothing changed.
+install_file() {
+	local t
+	if [ -e "$2" ] && cmp -s "$1" "$2"; then
+		return 1
+	fi
+	mkdir -p "$(dirname "$2")"
+	t=$(mktemp "$(dirname "$2")/.${2##*/}.XXXXXX")
+	cat "$1" > "${t}"
+	if [ -e "$2" ]; then
+		chmod --reference="$2" "${t}"
+	else
+		chmod 644 "${t}"
+	fi
+	mv -f "${t}" "$2"
+}
+
+if [ -z "${write}" ]; then
+	blocks=1
+	[ -d "${make_conf}" ] && blocks=
+	strays=()
+	while IFS= read -r f; do
+		[ -n "${f}" ] || continue
+		if awk -v check=1 -v blocks="${blocks}" "${conf_awk}" < "${f}"; then
+			strays+=("${f}")
+		fi
+	done < <(conf_files)
+	print_block ${strays[@]+"${strays[@]}"}
+	exit 0
+fi
+
+summary=()
+print_block > "${tmp}/block"
+
+if [ -d "${make_conf}" ]; then
+	target=${make_conf}/pentoo-video-cards
+	if install_file "${tmp}/block" "${target}"; then
+		summary+=("wrote ${target}: VIDEO_CARDS=\"${value}\"")
+	fi
+	while IFS= read -r f; do
+		[ -n "${f}" ] || continue
+		real=$(readlink -f "${f}")
+		awk -v blockfile="${tmp}/block" "${conf_awk}" < "${real}" > "${tmp}/conf" || true
+		if install_file "${tmp}/conf" "${real}"; then
+			summary+=("commented out the VIDEO_CARDS line in ${f}")
+		fi
+	done < <(conf_files)
+else
+	real=${make_conf}
+	[ ! -L "${real}" ] || real=$(readlink -f "${real}")
+	in=/dev/null
+	[ -e "${real}" ] && in=${real}
+	stray=
+	awk -v check=1 -v blocks=1 "${conf_awk}" < "${in}" && stray=1
+	awk -v blockfile="${tmp}/block" -v blocks=1 -v append=1 "${conf_awk}" < "${in}" > "${tmp}/conf" || true
+	if install_file "${tmp}/conf" "${real}"; then
+		summary+=("wrote the block with VIDEO_CARDS=\"${value}\" to ${make_conf}")
+		[ -z "${stray}" ] || summary+=("commented out the other VIDEO_CARDS line(s) in ${make_conf}")
+	fi
+fi
+
+if [ -d "${package_mask}" ]; then
+	target=${package_mask}/pentoo-video-cards
+	if [ "${#masks[@]}" = 0 ]; then
+		if [ -e "${target}" ]; then
+			rm -f "${target}"
+			summary+=("removed ${target}, no package.mask atoms are needed")
+		fi
+	else
+		{
+			echo "${mask_marker}"
+			printf '%s\n' "${masks[@]}"
+		} > "${tmp}/mask"
+		if install_file "${tmp}/mask" "${target}"; then
+			summary+=("wrote ${target}: ${masks[*]}")
+		fi
+	fi
+elif [ -e "${package_mask}" ] || [ -L "${package_mask}" ]; then
+	real=$(readlink -f "${package_mask}")
+	in=/dev/null
+	[ -e "${real}" ] && in=${real}
+	awk -v m="${mask_marker}" 'skip { skip = 0; next } $0 == m { skip = 1; next } { print }' < "${in}" > "${tmp}/mask"
+	for m in "${masks[@]}"; do
+		grep -qxF -- "${m}" "${tmp}/mask" || printf '%s\n%s\n' "${mask_marker}" "${m}" >> "${tmp}/mask"
+	done
+	if install_file "${tmp}/mask" "${real}"; then
+		summary+=("updated ${package_mask}: ${masks[*]:-no atoms needed}")
+	fi
+elif [ "${#masks[@]}" != 0 ]; then
+	mkdir -p "${package_mask}"
+	{
+		echo "${mask_marker}"
+		printf '%s\n' "${masks[@]}"
+	} > "${package_mask}/pentoo-video-cards"
+	summary+=("created ${package_mask}/pentoo-video-cards: ${masks[*]}")
+fi
+
+if [ "${#summary[@]}" = 0 ]; then
+	echo "nothing to change, VIDEO_CARDS=\"${value}\" is already in place"
+else
+	printf '%s\n' "${summary[@]}"
+fi
