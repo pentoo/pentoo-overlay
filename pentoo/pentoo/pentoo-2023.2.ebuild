@@ -3,11 +3,11 @@
 
 EAPI=8
 
-KEYWORDS="amd64 arm x86"
 DESCRIPTION="Pentoo meta ebuild to install all apps"
 HOMEPAGE="https://www.pentoo.org"
-SLOT="0"
 LICENSE="GPL-3"
+SLOT="0"
+KEYWORDS="~amd64 ~x86"
 IUSE="+analyzer +bluetooth +cracking +database +desktop +exploit +footprint +forensics \
 	+forging +fuzzers +misc +mitm +mobile +nfc pentoo +proxies +radio +rce \
 	+scanner +voip +wireless"

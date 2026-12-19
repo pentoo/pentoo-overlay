@@ -1,3 +1,4 @@
+pentoo/pentoo
 pentoo/pentoo-analyzer
 pentoo/pentoo-bluetooth
 pentoo/pentoo-cinnamon
@@ -5,6 +6,7 @@ pentoo/pentoo-core
 pentoo/pentoo-cracking
 pentoo/pentoo-database
 pentoo/pentoo-exploit
+pentoo/pentoo-footprint
 pentoo/pentoo-forensics
 pentoo/pentoo-forging
 pentoo/pentoo-fuzzers
