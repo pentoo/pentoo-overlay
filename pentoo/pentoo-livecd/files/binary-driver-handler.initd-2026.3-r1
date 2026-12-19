@@ -55,10 +55,6 @@ start() {
         blacklist nouveau
         #fix pax flags for hardened
         handle_pax
-        if [ "$(uname -i)" = "AuthenticAMD" ] && ! grep -q 'mem_encrypt=off' /proc/cmdline; then
-          ewarn "This setup is extremely unlikely to work without adding 'mem_encrypt=off' to the kernel line"
-        fi
-
       fi
 
     #check for intel gpu
@@ -106,9 +102,6 @@ start() {
         switch_to_nouveau
       fi
     else
-      if [ "$(uname -i)" = "AuthenticAMD" ] && ! grep -q 'mem_encrypt=off' /proc/cmdline; then
-        ewarn "This setup is extremely unlikely to work without adding 'mem_encrypt=off' to the kernel line"
-      fi
       if [ "$(uname -m)" = "i686" ]; then
         if grep -o -w 'lm' /proc/cpuinfo; then
           eerror "Your processor supports amd64 but you are using an x86 iso.  Please use the amd64 iso instead."
