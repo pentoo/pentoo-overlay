@@ -1,4 +1,4 @@
-# Checks that every VIDEO_CARDS value scripts/pentoo-video-cards can print
+# Checks that every VIDEO_CARDS value pentoo/pentoo-core/files/pentoo-video-cards can print
 # resolves against the current gentoo tree and this overlay, and that the
 # device lists in the script are up to date (scripts/qa/video-cards-resolve.sh).
 # From the repository root, with --no-cache to use the current gentoo tree and

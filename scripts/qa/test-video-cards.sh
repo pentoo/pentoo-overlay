@@ -1,5 +1,5 @@
 #!/bin/bash
-# Test scripts/pentoo-video-cards against the cases in scripts/qa/video-cards/cases:
+# Test pentoo/pentoo-core/files/pentoo-video-cards against the cases in scripts/qa/video-cards/cases:
 # each case builds a fake sysfs with its PCI devices and checks the VIDEO_CARDS
 # line, that the comments contain the expected text and the --nvidia word.
 # Then it tests the options and --write on temporary roots.  Needs no root and
@@ -9,7 +9,7 @@
 set -u
 
 src=$(realpath "$(dirname "$(realpath "$0")")/../..")
-script=${src}/scripts/pentoo-video-cards
+script=${src}/pentoo/pentoo-core/files/pentoo-video-cards
 data=${src}/scripts/qa/video-cards
 tmp=$(mktemp -d)
 trap 'rm -rf "${tmp}"' EXIT
@@ -38,7 +38,7 @@ while IFS='|' read -r name arch devices expected text nvidia; do
 	sys=${tmp}/${name}
 	# shellcheck disable=SC2086
 	build_sysfs "${sys}" ${devices}
-	if ! out=$(SYSFS=${sys} PCI_IDS=${data}/pci.ids ARCH=${arch} "${script}" 2>&1); then
+	if ! out=$(SYSFS=${sys} PCI_IDS=${data}/pci.ids ARCH=${arch} bash "${script}" 2>&1); then
 		echo "FAIL ${name}: exited non-zero"
 		printf '    %s\n' "${out//$'\n'/$'\n'    }"
 		fail=1
@@ -50,7 +50,7 @@ while IFS='|' read -r name arch devices expected text nvidia; do
 	[ "$(grep -c '^VIDEO_CARDS=' <<< "${out}")" = 1 ] || ok=
 	[ "$(grep -vc -e '^#' -e '^VIDEO_CARDS=' <<< "${out}")" = 0 ] || ok=
 	grep '^#' <<< "${out}" | grep -qF -- "${text}" || ok=
-	got_nvidia=$(SYSFS=${sys} PCI_IDS=${data}/pci.ids ARCH=${arch} "${script}" --nvidia 2>&1)
+	got_nvidia=$(SYSFS=${sys} PCI_IDS=${data}/pci.ids ARCH=${arch} bash "${script}" --nvidia 2>&1)
 	[ "${got_nvidia}" = "${nvidia}" ] || ok=
 	if [ -n "${ok}" ]; then
 		echo "ok   ${name}: ${got} --nvidia ${got_nvidia}"
@@ -61,7 +61,7 @@ while IFS='|' read -r name arch devices expected text nvidia; do
 	fi
 done < "${data}/cases"
 
-if ! SYSFS=${tmp}/no-such-dir PCI_IDS=/dev/null "${script}" | grep -q '^VIDEO_CARDS=""$'; then
+if ! SYSFS=${tmp}/no-such-dir PCI_IDS=/dev/null bash "${script}" | grep -q '^VIDEO_CARDS=""$'; then
 	echo "FAIL a missing sysfs must give an empty VIDEO_CARDS"
 	fail=1
 fi
@@ -79,7 +79,7 @@ check() {
 }
 
 run() {
-	SYSFS=${sys} PCI_IDS=${data}/pci.ids ARCH=x86_64 "${script}" "$@"
+	SYSFS=${sys} PCI_IDS=${data}/pci.ids ARCH=x86_64 bash "${script}" "$@"
 }
 
 # tree_sum prints a checksum of every file and its path under the root.

@@ -125,6 +125,7 @@ src_install() {
 
 	dobin "${FILESDIR}"/pentoo-updater
 	dobin "${FILESDIR}"/pentoo-trust-helper
+	dobin "${FILESDIR}"/pentoo-video-cards
 
 	#/etc/portage/postsync.d
 	exeinto /etc/portage/postsync.d
