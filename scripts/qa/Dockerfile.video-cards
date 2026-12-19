@@ -1,6 +1,7 @@
 # Checks that every VIDEO_CARDS value pentoo/pentoo-core/files/pentoo-video-cards can print
 # resolves against the current gentoo tree and this overlay, and that the
 # device lists in the script are up to date (scripts/qa/video-cards-resolve.sh).
+# The gentoo tree comes from gentoo-mirror, which carries the metadata cache.
 # From the repository root, with --no-cache to use the current gentoo tree and
 # download the Mesa and NVIDIA data again:
 #
@@ -8,19 +9,14 @@
 FROM pentoolinux/pentoo-core-ci
 
 WORKDIR /var/db/repos/
-RUN git clone https://github.com/gentoo/gentoo.git --depth 1
+RUN git clone https://github.com/gentoo-mirror/gentoo.git gentoo --depth 1
 COPY . pentoo
 
 WORKDIR /home
 
-# egencache ignores the environment, so the sandboxes docker build can't set up
-# are turned off in make.conf
+# the overlay has no metadata cache, so emerge and portageq source its ebuilds;
+# the sandboxes docker build can't set up are turned off in make.conf for that
 RUN printf '\nFEATURES="${FEATURES} -ipc-sandbox -network-sandbox -pid-sandbox"\n' >> /etc/portage/make.conf
-
-# the gentoo checkout has no metadata cache, and every parallel emerge run
-# would source the same ebuilds
-RUN time egencache --update --repo=gentoo --jobs="$(nproc)" > /tmp/egencache.out 2>&1 || { tail -n 50 /tmp/egencache.out; exit 1; }
-RUN time egencache --update --repo=pentoo --jobs="$(nproc)" > /tmp/egencache.out 2>&1 || { tail -n 50 /tmp/egencache.out; exit 1; }
 
 # docker build containers have no /.dockerenv, which the script looks for
 RUN time VIDEO_CARDS_RESOLVE_ALLOW=yes /var/db/repos/pentoo/scripts/qa/video-cards-resolve.sh

@@ -53,9 +53,10 @@ jobs:
   video-cards-resolve:
     runs-on: ubuntu-latest
     steps:
+      # the delete takes about two minutes, so it runs on while the image is pulled
       - name: Cleanup worker diskspace
         run: |
-          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
+          sudo nohup rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL > /dev/null 2>&1 &
           sudo docker image prune --all --force
           sudo docker builder prune -a -f
 
