@@ -127,7 +127,8 @@ run_case "580 already installed" "modprobe nvidia" 580 BDH_HAS_580=0
 run_case "580 already installed, modprobe fails, nouveau" \
 	"modprobe nvidia${nl}modprobe nouveau" 580 BDH_HAS_580=0 BDH_MODPROBE_NVIDIA_RC=1
 run_case "580 distfiles missing, nouveau" "modprobe nouveau" 580 BDH_DISTDIR="${tmp}/nodistfiles"
-run_case "none loads nouveau" "modprobe nouveau" none
+run_case "none (no NVIDIA GPU) does nothing" "" none
+run_case "nouveau loads nouveau" "modprobe nouveau" nouveau
 run_case "garbage output" "" "what is this"
 run_case "empty output" "" ""
 run_case "missing video-cards script" "" current BDH_VIDEO_CARDS="${tmp}/missing"

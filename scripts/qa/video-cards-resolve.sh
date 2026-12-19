@@ -10,6 +10,8 @@
 #
 #   docker build --no-cache --progress=plain --output type=cacheonly . -f scripts/qa/Dockerfile.video-cards
 #
+# OVT_GENTOO_DIR is gentoo's app-emulation/open-vm-tools directory to compare
+# the overlay's fork with, instead of the one in the gentoo repo.
 # VIDEO_CARDS_SCRIPT is the script to check instead of
 # pentoo/pentoo-core/files/pentoo-video-cards, for testing the checks.
 # VIDEO_CARDS_RESOLVE_JOBS is the number of emerge runs in parallel
@@ -111,6 +113,72 @@ resolve_one() {
 	portage_pretend "${dir}" "${work}/emerge-${n}.out" \
 		--jobs="$(nproc)" --deep --update --newuse --with-bdeps=y "${resolve_pkgs[@]}"
 	echo "$?" > "${work}/emerge-${n}.rc"
+}
+
+# prints the lines of an ebuild without its "# pentoo:" comments and without
+# the resolutionkms? ( ... ) block; with mode=block, only that block
+ovt_filter() {
+	awk -v mode="$1" '
+		function depth_of(s,   o, c) {
+			o = gsub(/\(/, "(", s)
+			c = gsub(/\)/, ")", s)
+			return o - c
+		}
+		mode == "rest" && /^# pentoo:/ { next }
+		inblock {
+			depth += depth_of($0)
+			if (depth <= 0) inblock = 0
+			if (mode == "block") print
+			next
+		}
+		/resolutionkms\? \(/ {
+			depth = depth_of($0)
+			inblock = depth > 0
+			if (mode == "block") print
+			next
+		}
+		mode == "rest" { print }
+	' "$2"
+}
+
+# The overlay's app-emulation/open-vm-tools is gentoo's package with the
+# [-video_cards_vmware] requirement removed from the resolutionkms
+# dependencies; OVT_GENTOO_DIR is gentoo's package directory, for testing.
+check_ovt_fork() {
+	local g o e names_g names_o diff_names sync same
+	g=${OVT_GENTOO_DIR:-$(portageq get_repo_path / gentoo)/app-emulation/open-vm-tools}
+	o=${src}/app-emulation/open-vm-tools
+	if ! grep -q -e '-video_cards_vmware' "${g}"/*.ebuild 2> /dev/null; then
+		fail "gentoo no longer blocks video_cards_vmware in open-vm-tools: delete app-emulation/open-vm-tools from the overlay"
+		return
+	fi
+	sync="copy gentoo's ebuild/files again, then drop [-video_cards_vmware] from the resolutionkms dependencies and keep the # pentoo: comment"
+	names_g=$(cd "${g}" && ls -- *.ebuild 2> /dev/null)
+	names_o=$(cd "${o}" && ls -- *.ebuild 2> /dev/null)
+	if [ "${names_g}" != "${names_o}" ]; then
+		diff_names=$(diff <(echo "${names_g}") <(echo "${names_o}") | sed -n 's/^< \(.*\)/only in gentoo: \1/p; s/^> \(.*\)/only in the overlay: \1/p' | tr '\n' ' ')
+		fail "the ebuilds of app-emulation/open-vm-tools differ between gentoo and the overlay (${diff_names% }): sync the fork with gentoo: ${sync}"
+		return
+	fi
+	for e in ${names_g}; do
+		if ! diff -q <(ovt_filter rest "${g}/${e}") <(ovt_filter rest "${o}/${e}") > /dev/null; then
+			fail "${e} differs between gentoo and the overlay outside the resolutionkms dependencies: ${sync}"
+		elif ovt_filter block "${o}/${e}" | grep -q video_cards_vmware; then
+			fail "the resolutionkms dependencies of ${e} in the overlay still mention video_cards_vmware: ${sync}"
+		else
+			echo "   ok   ${e}: equal to gentoo except for the # pentoo: comments and the resolutionkms dependencies"
+		fi
+	done
+	same=1
+	if ! cmp -s "${g}/metadata.xml" "${o}/metadata.xml"; then
+		fail "metadata.xml of app-emulation/open-vm-tools differs between gentoo and the overlay: ${sync}"
+		same=
+	fi
+	if ! diff -r "${g}/files" "${o}/files" > /dev/null 2>&1; then
+		fail "files/ of app-emulation/open-vm-tools differs between gentoo and the overlay ($(diff -rq "${g}/files" "${o}/files" 2>&1 | tr '\n' ' ')): ${sync}"
+		same=
+	fi
+	[ -z "${same}" ] || echo "   ok   files/ and metadata.xml are identical to gentoo's"
 }
 
 # --- distinct VIDEO_CARDS values of the cases ---
@@ -400,19 +468,8 @@ for slot in 470 390; do
 done
 
 echo
-echo "-- vmware still can't resolve"
-make_config "${work}/cfg-vmware" vmware
-portage_pretend "${work}/cfg-vmware" "${work}/vmware.out" app-emulation/open-vm-tools media-libs/mesa x11-libs/libdrm
-vrc=$?
-if [ "${vrc}" = 0 ]; then
-	cat "${work}/vmware.out"
-	fail "VIDEO_CARDS=\"vmware\" now resolves with app-emulation/open-vm-tools, media-libs/mesa and x11-libs/libdrm: pentoo/pentoo-core/files/pentoo-video-cards can emit vmware for 15ad:0405, add it to that case and to the cases file, and drop its note"
-elif ! grep -q 'video_cards_vmware\]' "${work}/vmware.out"; then
-	cat "${work}/vmware.out"
-	fail "VIDEO_CARDS=\"vmware\" fails to resolve for another reason than open-vm-tools requiring mesa and libdrm without video_cards_vmware ($("${explain}" emerge "${work}/vmware.out")): the note about vmware in pentoo/pentoo-core/files/pentoo-video-cards and the check in scripts/qa/video-cards-resolve.sh need updating"
-else
-	echo "   ok   fails to resolve: $("${explain}" emerge "${work}/vmware.out")"
-fi
+echo "== d. the open-vm-tools fork matches gentoo"
+check_ovt_fork
 
 echo
 if [ "${failed}" = 0 ]; then

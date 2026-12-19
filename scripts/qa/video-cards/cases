@@ -2,7 +2,7 @@
 # (expected output) and scripts/qa/video-cards-resolve.sh (every VIDEO_CARDS
 # value here must resolve on the Pentoo profile).
 #
-# name|arch|devices as class:vendor:device ...|expected VIDEO_CARDS|text the comments must contain|expected --nvidia word (580, current or none)
+# name|arch|devices as class:vendor:device ...|expected VIDEO_CARDS|text the comments must contain|expected --nvidia word (580, current, nouveau or none)
 intel-tigerlake|x86_64|030000:8086:9a49|intel|Vulkan (anv)|none
 intel-gen3|x86_64|030000:8086:27a2|intel i915|i915: Mesa's driver for the Gen3 GPU|none
 intel-skylake-opencl|x86_64|030000:8086:1916|intel|>=dev-libs/intel-compute-runtime-25|none
@@ -12,17 +12,21 @@ nvidia-ampere|x86_64|030000:10de:2204|nvidia|CUDA and OpenCL|current
 nvidia-a100-compute|x86_64|030200:10de:20b0|nvidia|CUDA and OpenCL|current
 nvidia-pascal|x86_64|030000:10de:1b80|nvidia|>=x11-drivers/nvidia-drivers-581|580
 nvidia-maxwell|x86_64|030000:10de:13c2|nvidia|only supported up to the 580 driver branch|580
-nvidia-kepler|x86_64|030000:10de:1180|nouveau|nouveau: open source driver for|none
-nvidia-fermi|x86_64|030000:10de:06c0|nouveau|no CUDA|none
-nvidia-tesla|x86_64|030000:10de:0191|nouveau|G80|none
+nvidia-kepler|x86_64|030000:10de:1180|nouveau|nouveau: open source driver for|nouveau
+nvidia-fermi|x86_64|030000:10de:06c0|nouveau|no CUDA|nouveau
+nvidia-tesla|x86_64|030000:10de:0191|nouveau|G80|nouveau
 nvidia-unknown|x86_64|030000:10de:ffff|nvidia|isn't a known NVIDIA family|current
-nvidia-x86|i686|030000:10de:2204|nouveau|no supported 32-bit version|none
+nvidia-x86|i686|030000:10de:2204|nouveau|no supported 32-bit version|nouveau
 intel-nvidia|x86_64|030000:8086:9a49 030200:10de:25a2|intel nvidia|blacklists nouveau|current
 amd-nvidia|x86_64|030000:1002:1638 030000:10de:2520|amdgpu radeonsi radeon nvidia|radv|current
 intel-amd|x86_64|030000:8086:3e9b 038000:1002:67df|intel amdgpu radeonsi radeon|xf86-video-ati|none
 nvidia-current-and-old|x86_64|030000:10de:2204 030000:10de:1180|nvidia|nouveau is left out|current
 qemu-virtio|x86_64|030000:1af4:1050|virgl|virtio-gpu|none
-vmware|x86_64|030000:15ad:0405||vmware is left out|none
-virtualbox|x86_64|030000:80ee:beef 088000:80ee:cafe||no driver needed|none
-qemu-stdvga|x86_64|030000:1234:1111||no driver needed|none
+vmware|x86_64|030000:15ad:0405|vmware|Mesa's svga driver|none
+intel-vmware|x86_64|030000:8086:9a49 030000:15ad:0405|intel vmware|Mesa's svga driver|none
+virtualbox|x86_64|030000:80ee:beef 088000:80ee:cafe||set the VM's graphics controller to VMSVGA|none
+qemu-stdvga|x86_64|030000:1234:1111||QEMU's virtio-gpu with 3D acceleration (virgl)|none
+qemu-qxl|x86_64|030000:1b36:0100||QEMU's virtio-gpu with 3D acceleration (virgl)|none
+cirrus|x86_64|030000:1013:00b8||QEMU's virtio-gpu with 3D acceleration (virgl)|none
+hyperv|x86_64|030000:1414:5353||Hyper-V has none for Linux guests|none
 no-gpu|x86_64|020000:8086:15bc||no GPU found|none

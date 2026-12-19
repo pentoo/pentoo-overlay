@@ -5,13 +5,17 @@ on:
       - master
     paths:
       - pentoo/pentoo-livecd/files/binary-driver-handler.*
+      - pentoo/pentoo-livecd/files/vm-guest-tools.*
       - scripts/qa/test-binary-driver-handler.sh
+      - scripts/qa/test-vm-guest-tools.sh
       - .github/workflows/binary-driver-handler.yaml
   push:
     branches: [master]
     paths:
       - pentoo/pentoo-livecd/files/binary-driver-handler.*
+      - pentoo/pentoo-livecd/files/vm-guest-tools.*
       - scripts/qa/test-binary-driver-handler.sh
+      - scripts/qa/test-vm-guest-tools.sh
       - .github/workflows/binary-driver-handler.yaml
 
 permissions:
@@ -31,7 +35,11 @@ jobs:
       - name: Shellcheck
         run: |
           shellcheck -s sh -f gcc pentoo/pentoo-livecd/files/binary-driver-handler.initd-*
-          shellcheck -f gcc scripts/qa/test-binary-driver-handler.sh
+          shellcheck -s sh -f gcc pentoo/pentoo-livecd/files/vm-guest-tools.initd-*
+          shellcheck -f gcc scripts/qa/test-binary-driver-handler.sh scripts/qa/test-vm-guest-tools.sh
 
       - name: Test binary-driver-handler
         run: bash scripts/qa/test-binary-driver-handler.sh
+
+      - name: Test vm-guest-tools
+        run: bash scripts/qa/test-vm-guest-tools.sh
