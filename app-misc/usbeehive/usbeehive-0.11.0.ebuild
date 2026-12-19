@@ -147,10 +147,11 @@ CRATES="
 RUST_MIN_VER="1.87.0"
 inherit cargo systemd
 
-DESCRIPTION="Tells you what each USB cable / device on Linux can actually do. Rust port of WhatCable; previously published as \`whatcable\`."
+DESCRIPTION="Tells you what each USB device on Linux can actually do"
 HOMEPAGE="https://github.com/abrauchli/usbeehive"
 SRC_URI="
 	https://github.com/abrauchli/usbeehive/archive/refs/tags/v${PV}.tar.gz
+		-> ${P}.gh.tar.gz
 	${CARGO_CRATE_URIS}
 "
 

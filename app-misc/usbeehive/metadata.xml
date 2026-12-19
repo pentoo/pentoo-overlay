@@ -1,6 +1,12 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE pkgmetadata SYSTEM "https://www.gentoo.org/dtd/metadata.dtd">
 <pkgmetadata>
+	<longdescription>
+		A command-line tool and Rust library that tell you in plain English
+		what each USB device plugged into a Linux machine can do, including
+		USB-C Power Delivery details. A Linux port of WhatCable, previously
+		published on crates.io as whatcable.
+	</longdescription>
 	<upstream>
 		<remote-id type="github">abrauchli/usbeehive</remote-id>
 	</upstream>
