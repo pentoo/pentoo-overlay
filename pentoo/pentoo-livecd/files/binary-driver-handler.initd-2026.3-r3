@@ -17,7 +17,7 @@ start() {
 	# Without nvidia-drivers nouveau autoloads
 	portageq has_version / x11-drivers/nvidia-drivers || return 0
 
-	video_cards=${BDH_VIDEO_CARDS:-$(portageq get_repo_path / pentoo)/scripts/pentoo-video-cards}
+	video_cards=${BDH_VIDEO_CARDS:-/usr/bin/pentoo-video-cards}
 	if [ ! -x "${video_cards}" ]; then
 		ewarn "${video_cards} is missing, not setting up video drivers"
 		return 0

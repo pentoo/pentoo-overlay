@@ -1,5 +1,5 @@
 #!/bin/bash
-# Check scripts/pentoo-video-cards against the current gentoo tree and this
+# Check pentoo/pentoo-core/files/pentoo-video-cards against the current gentoo tree and this
 # overlay: every VIDEO_CARDS value it can print (column 4 of
 # scripts/qa/video-cards/cases) must be a real video_cards_* flag and must
 # resolve with pentoo/pentoo, and the device lists in the script must match
@@ -11,7 +11,7 @@
 #   docker build --no-cache --progress=plain --output type=cacheonly . -f scripts/qa/Dockerfile.video-cards
 #
 # VIDEO_CARDS_SCRIPT is the script to check instead of
-# scripts/pentoo-video-cards, for testing the checks.
+# pentoo/pentoo-core/files/pentoo-video-cards, for testing the checks.
 # VIDEO_CARDS_RESOLVE_JOBS is the number of emerge runs in parallel
 # (default: the CPU count, at most 6).
 set -u
@@ -26,7 +26,7 @@ if [ "$(id -u)" != 0 ]; then
 fi
 
 src=$(realpath "$(dirname "$(realpath "$0")")/../..")
-script=${VIDEO_CARDS_SCRIPT:-${src}/scripts/pentoo-video-cards}
+script=${VIDEO_CARDS_SCRIPT:-${src}/pentoo/pentoo-core/files/pentoo-video-cards}
 cases=${src}/scripts/qa/video-cards/cases
 explain=${src}/scripts/qa/explain-failure
 work=$(mktemp -d)
@@ -149,7 +149,7 @@ for t in ${tokens}; do
 		[[ ${iuse[${p}]} == *" video_cards_${t} "* ]] && users+=("${p}")
 	done
 	if [ "${#users[@]}" = 0 ]; then
-		fail "VIDEO_CARDS value ${t} is not a video_cards_${t} flag of any of ${flag_pkgs[*]}: replace it in the cases file and in scripts/pentoo-video-cards, which prints it"
+		fail "VIDEO_CARDS value ${t} is not a video_cards_${t} flag of any of ${flag_pkgs[*]}: replace it in the cases file and in pentoo/pentoo-core/files/pentoo-video-cards, which prints it"
 	else
 		echo "   ok   ${t}: $(printf '%s\n' "${users[@]}" | sort | tr '\n' ' ')"
 	fi
@@ -195,7 +195,7 @@ for i in "${!values[@]}"; do
 			tail -n 60 "${out}"
 		fi
 		echo "   -----"
-		fail "VIDEO_CARDS=\"${v}\" doesn't resolve with ${resolve_pkgs[*]} (${problems[*]}): $("${explain}" emerge "${out}"); change the value in scripts/pentoo-video-cards and the cases file, or the pentoo ebuilds it conflicts with"
+		fail "VIDEO_CARDS=\"${v}\" doesn't resolve with ${resolve_pkgs[*]} (${problems[*]}): $("${explain}" emerge "${out}"); change the value in pentoo/pentoo-core/files/pentoo-video-cards and the cases file, or the pentoo ebuilds it conflicts with"
 	fi
 done
 
@@ -243,7 +243,7 @@ def compare(name, header, want):
         print("FAIL: found no matching CHIPSET lines in " + header + " of " + tag + ", has the header format changed? update scripts/qa/video-cards-resolve.sh")
         ok = False
     elif have != want:
-        msg = "FAIL: " + name + " in scripts/pentoo-video-cards differs from " + header + " of Mesa " + tag + ": change it"
+        msg = "FAIL: " + name + " in pentoo/pentoo-core/files/pentoo-video-cards differs from " + header + " of Mesa " + tag + ": change it"
         if want - have:
             msg += ", add " + " ".join(sorted(want - have))
         if have - want:
@@ -348,7 +348,7 @@ for fam in families(current_ids):
 for table, ids in best.items():
     branch = int(table[len("legacy_"):].split(".")[0])
     if branch > 580:
-        print("FAIL: supportedchips.html of " + version + " has a " + table + " table (" + " ".join(sorted(families(ids))) + "): scripts/pentoo-video-cards has no list for the " + str(branch) + " branch, add one and change the nvidia branch in its mask advice")
+        print("FAIL: supportedchips.html of " + version + " has a " + table + " table (" + " ".join(sorted(families(ids))) + "): pentoo/pentoo-core/files/pentoo-video-cards has no list for the " + str(branch) + " branch, add one and change the nvidia branch in its mask advice")
         ok = False
         continue
     target = "nvidia_580" if branch == 580 else "nvidia_old"
@@ -357,16 +357,16 @@ for table, ids in best.items():
 
 for fam, targets in sorted(expected.items()):
     if len(targets) > 1:
-        print("FAIL: NVIDIA family " + fam + " is in more than one table of supportedchips.html of " + version + " (" + ", ".join(sorted(targets)) + "): scripts/pentoo-video-cards can't tell its cards apart by family, split it by name or device ID")
+        print("FAIL: NVIDIA family " + fam + " is in more than one table of supportedchips.html of " + version + " (" + ", ".join(sorted(targets)) + "): pentoo/pentoo-core/files/pentoo-video-cards can't tell its cards apart by family, split it by name or device ID")
         ok = False
         continue
     target = next(iter(targets))
     if fam not in lists[target]:
-        print("FAIL: NVIDIA family " + fam + " is in the " + {"nvidia_current": "current", "nvidia_580": "legacy_580.xx", "nvidia_old": "older legacy"}[target] + " table of nvidia-drivers " + version + " but not in " + target + " in scripts/pentoo-video-cards: add " + fam + " to " + target)
+        print("FAIL: NVIDIA family " + fam + " is in the " + {"nvidia_current": "current", "nvidia_580": "legacy_580.xx", "nvidia_old": "older legacy"}[target] + " table of nvidia-drivers " + version + " but not in " + target + " in pentoo/pentoo-core/files/pentoo-video-cards: add " + fam + " to " + target)
         ok = False
     for other in ("nvidia_current", "nvidia_580", "nvidia_old"):
         if other != target and fam in lists[other]:
-            print("FAIL: NVIDIA family " + fam + " belongs in " + target + " (nvidia-drivers " + version + ") but is also in " + other + " in scripts/pentoo-video-cards: remove it from " + other)
+            print("FAIL: NVIDIA family " + fam + " belongs in " + target + " (nvidia-drivers " + version + ") but is also in " + other + " in pentoo/pentoo-core/files/pentoo-video-cards: remove it from " + other)
             ok = False
 if ok:
     for target in ("nvidia_current", "nvidia_580", "nvidia_old"):
@@ -381,19 +381,19 @@ echo "-- NVIDIA 580 branch and masked branches"
 v580=$(visible '=x11-drivers/nvidia-drivers-580*' | tail -n 1)
 last580=$(sed -n 's/^nvidia_last_580: //p' "${work}/lists")
 if [ -z "${v580}" ]; then
-	fail "no visible =x11-drivers/nvidia-drivers-580*: the 580 branch is gone, so GM/GP/GV cards need nouveau; move nvidia_580 into nvidia_old in scripts/pentoo-video-cards and drop its mask advice"
+	fail "no visible =x11-drivers/nvidia-drivers-580*: the 580 branch is gone, so GM/GP/GV cards need nouveau; move nvidia_580 into nvidia_old in pentoo/pentoo-core/files/pentoo-video-cards and drop its mask advice"
 else
 	echo "   ok   ${v580} is visible"
 fi
 if [ "${last580}" != 581 ]; then
-	fail "nvidia_last_580 is ${last580:-unset} in scripts/pentoo-video-cards: it has to be 581, the first version above the 580 branch that the advice masks"
+	fail "nvidia_last_580 is ${last580:-unset} in pentoo/pentoo-core/files/pentoo-video-cards: it has to be 581, the first version above the 580 branch that the advice masks"
 else
 	echo "   ok   nvidia_last_580=581"
 fi
 for slot in 470 390; do
 	v=$(visible "x11-drivers/nvidia-drivers:0/${slot}" | tail -n 1)
 	if [ -n "${v}" ]; then
-		fail "${v} is visible again: scripts/pentoo-video-cards could offer the ${slot} branch to its cards instead of nouveau, move the families supported by it out of nvidia_old and add mask advice"
+		fail "${v} is visible again: pentoo/pentoo-core/files/pentoo-video-cards could offer the ${slot} branch to its cards instead of nouveau, move the families supported by it out of nvidia_old and add mask advice"
 	else
 		echo "   ok   x11-drivers/nvidia-drivers:0/${slot} is masked or gone"
 	fi
@@ -406,10 +406,10 @@ portage_pretend "${work}/cfg-vmware" "${work}/vmware.out" app-emulation/open-vm-
 vrc=$?
 if [ "${vrc}" = 0 ]; then
 	cat "${work}/vmware.out"
-	fail "VIDEO_CARDS=\"vmware\" now resolves with app-emulation/open-vm-tools, media-libs/mesa and x11-libs/libdrm: scripts/pentoo-video-cards can emit vmware for 15ad:0405, add it to that case and to the cases file, and drop its note"
+	fail "VIDEO_CARDS=\"vmware\" now resolves with app-emulation/open-vm-tools, media-libs/mesa and x11-libs/libdrm: pentoo/pentoo-core/files/pentoo-video-cards can emit vmware for 15ad:0405, add it to that case and to the cases file, and drop its note"
 elif ! grep -q 'video_cards_vmware\]' "${work}/vmware.out"; then
 	cat "${work}/vmware.out"
-	fail "VIDEO_CARDS=\"vmware\" fails to resolve for another reason than open-vm-tools requiring mesa and libdrm without video_cards_vmware ($("${explain}" emerge "${work}/vmware.out")): the note about vmware in scripts/pentoo-video-cards and the check in scripts/qa/video-cards-resolve.sh need updating"
+	fail "VIDEO_CARDS=\"vmware\" fails to resolve for another reason than open-vm-tools requiring mesa and libdrm without video_cards_vmware ($("${explain}" emerge "${work}/vmware.out")): the note about vmware in pentoo/pentoo-core/files/pentoo-video-cards and the check in scripts/qa/video-cards-resolve.sh need updating"
 else
 	echo "   ok   fails to resolve: $("${explain}" emerge "${work}/vmware.out")"
 fi
