@@ -1,8 +1,6 @@
 #!/sbin/openrc-run
 #seriously, fuck you AMD and Nvidia. Write a sane license that permits redistribution, we just want your shitty hardware to work
 
-extra_commands="aufs_module"
-
 depend() {
 	before xdm
 }
@@ -165,8 +163,7 @@ start() {
       #  fi
 
       else
-        eerror "Missing nvidia-drivers distfile, please download it first or run \"/etc/init.d/binary-driver-handler aufs-module\""
-        eerror "before making the livecd to create an aufs-module which contains the needed distfiles."
+        eerror "Missing nvidia-drivers distfile, please download it first with \"emerge -f nvidia-drivers\"."
         eend 1
       fi
     fi
@@ -253,20 +250,4 @@ start() {
     fi
     eend 0
   fi
-}
-
-aufs_module() {
-  ebegin "Making aufs module with needed distfiles for binary drivers"
-  #temp dir
-  T="/dev/shm"
-  #target dir
-  DEST=/usr/src/pentoo/livecd/trunk/isoroot/modules
-
-  mkdir -p "${T}"/distfiles/rootfs/usr/portage/distfiles/
-  DISTDIR="${T}"/dev/shm/distfiles/ emerge -FO nvidia-drivers
-  cp "${T}"/distfiles/*[Ll]inux* "${T}"/distfiles/rootfs/usr/portage/distfiles
-  chown portage:portage -R "${T}"/distfiles/rootfs/usr/portage
-  mksquashfs "${T}/distfiles/rootfs/" "${DEST}/zdistfiles-$(date '+%Y%m%d').lzm" -comp xz -b 1048576 -Xdict-size 1048576 -no-recovery -noappend
-
-  eend 0
 }
