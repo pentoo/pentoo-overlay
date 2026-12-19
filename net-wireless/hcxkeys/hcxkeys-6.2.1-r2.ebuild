@@ -10,7 +10,6 @@ SRC_URI="https://github.com/ZerBea/hcxkeys/archive/${PV}.tar.gz -> ${P}.tar.gz"
 LICENSE="MIT"
 SLOT="0"
 KEYWORDS="amd64 x86"
-IUSE=""
 
 RDEPEND="dev-libs/openssl:=
 	virtual/opencl"
@@ -18,9 +17,9 @@ DEPEND="${RDEPEND}
 	dev-util/opencl-headers"
 
 src_compile(){
-	emake DESTDIR="${ED}" PREFIX="${EPREFIX}/usr" build
+	emake build
 }
 
 src_install(){
-	emake DESTDIR="${ED}" PREFIX="${EPREFIX}/usr" install
+	emake DESTDIR="${D}" PREFIX="${EPREFIX}/usr" install
 }
