@@ -2,7 +2,8 @@
 # Distributed under the terms of the GNU General Public License v2
 
 # @ECLASS: cpm-cmake.eclass
-# @MAINTAINER: blshkv@pentoo.ch
+# @MAINTAINER:
+# Anton Bolshakov <blshkv@pentoo.ch>
 # @SUPPORTED_EAPIS: 8
 # @BLURB: Handle CPM (CMake Package Manager) offline dependency setup
 # @DESCRIPTION:
