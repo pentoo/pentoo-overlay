@@ -1,0 +1,29 @@
+# Subset of pci.ids (https://pci-ids.ucw.cz/) for scripts/qa/test-video-cards.sh
+1002  Advanced Micro Devices, Inc. [AMD/ATI]
+	1638  Cezanne [Radeon Vega Series / Radeon Vega Mobile Series]
+	67df  Ellesmere [Radeon RX 470/480/570/570X/580/580X/590]
+	73bf  Navi 21 [Radeon RX 6800/6800 XT / 6900 XT]
+	9440  RV770 [Radeon HD 4870]
+10de  NVIDIA Corporation
+	0191  G80 [GeForce 8800 GTX]
+	06c0  GF100 [GeForce GTX 480]
+	1180  GK104 [GeForce GTX 680]
+	13c2  GM204 [GeForce GTX 970]
+	1b80  GP104 [GeForce GTX 1080]
+	20b0  GA100 [A100 SXM4 40GB]
+	2204  GA102 [GeForce RTX 3090]
+	2520  GA106M [GeForce RTX 3060 Mobile / Max-Q]
+	25a2  GA107M [GeForce RTX 3050 Mobile]
+15ad  VMware
+	0405  SVGA II Adapter
+1af4  Red Hat, Inc.
+	1050  Virtio 1.0 GPU
+8086  Intel Corporation
+	15bc  Ethernet Connection (7) I219-V
+	1916  Skylake GT2 [HD Graphics 520]
+	27a2  Mobile 945GM/GMS, 943/940GML Express Integrated Graphics Controller
+	3e9b  CoffeeLake-H GT2 [UHD Graphics 630]
+	9a49  TigerLake-LP GT2 [Iris Xe Graphics]
+80ee  InnoTek Systemberatung GmbH
+	beef  VirtualBox Graphics Adapter
+	cafe  VirtualBox Guest Service

@@ -1,0 +1,3 @@
+# package.use for scripts/qa/test-build: USE flags an ebuild needs before it
+# agrees to install at all.
+pentoo/pentoo-livecd livecd

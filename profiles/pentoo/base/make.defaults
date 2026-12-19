@@ -28,8 +28,8 @@ FEATURES="${FEATURES} usersandbox protect-owned userpriv userfetch fixlafiles ne
 #scripts/qa/check-binpkg-restricted fails CI when a package that builds kernel modules is missing here
 PENTOO_BINPKG_RESTRICTED="sys-kernel/pentoo-kernel sys-kernel/gentoo-kernel sys-kernel/vanilla-kernel sys-kernel/pf_ring-kmod dev-util/chipsec \
 			net-wireless/nrc7292 net-wireless/rtl8852bu_morrownr net-wireless/rtl88x2bu_morrownr \
-			sys-kernel/ax88179_178a x11-drivers/ati-drivers x11-drivers/nvidia-drivers sys-fs/zfs-kmod sys-kernel/spl \
-			sys-power/bbswitch x11-drivers/xf86-video-virtualbox app-emulation/virtualbox-guest-additions \
+			sys-kernel/ax88179_178a x11-drivers/nvidia-drivers sys-fs/zfs-kmod sys-kernel/spl \
+			sys-power/bbswitch app-emulation/virtualbox-guest-additions \
 			app-emulation/virtualbox-modules app-emulation/vmware-modules app-emulation/open-vm-tools sys-kernel/genkernel dev-python/certifi \
 			sys-kernel/pentoo-sources dev-python/twisted-web net-analyzer/metasploit sci-libs/lapack-reference x11-base/xorg-drivers app-admin/genmenu \
 			net-wireless/rtl8812au_aircrack-ng media-libs/libepoxy net-wireless/gr-ieee802154 x11-libs/libva acct-user/* acct-group/* pentoo/* virtual/* \

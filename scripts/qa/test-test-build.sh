@@ -37,7 +37,7 @@ build() {
 	git init -q "${repo}"
 	git -C "${repo}" fetch -q --depth 2 "file://${src}" "${sha}"
 	git -C "${repo}" checkout -q --detach "${sha}"
-	cp "${src}/scripts/qa/test-build" "${src}/scripts/qa/explain-failure" "${src}/scripts/qa/Dockerfile.build" "${repo}/scripts/qa/"
+	cp "${src}/scripts/qa/test-build" "${src}/scripts/qa/test-build.package.use" "${src}/scripts/qa/explain-failure" "${src}/scripts/qa/Dockerfile.build" "${repo}/scripts/qa/"
 	[ -z "${3:-}" ] || (cd "${repo}" && eval "$3")
 	nice -n 19 docker build --pull --no-cache --progress=plain --output type=cacheonly \
 		-f "${repo}/scripts/qa/Dockerfile.build" "${repo}" > "${work}/$1.log" 2>&1 || rc=$?
@@ -104,6 +104,14 @@ check "with the dependency that is masked" \
 	'net-wireless/wireless-regdb/wireless-regdb-20260903.ebuild All ebuilds that could satisfy "=dev-lang/go-9999" have been masked\..*'
 check "and annotated on the ebuild" annotates masked-dep error net-wireless/wireless-regdb/wireless-regdb-20260903.ebuild
 
+# The same merge with an ebuild that refuses to install without a USE flag,
+# which scripts/qa/test-build.package.use turns on
+build needs-use 92a7d5bde \
+	'printf "IUSE+=\" livecd\"\npkg_setup() { use livecd || die \"needs-use dies here\"; }\n" >> net-wireless/wireless-regdb/wireless-regdb-20260903.ebuild
+	echo "net-wireless/wireless-regdb livecd" >> scripts/qa/test-build.package.use'
+check "an ebuild built with a USE flag from test-build.package.use passes" passed_build needs-use
+check "and is reported as built" summary_has needs-use built net-wireless/wireless-regdb/wireless-regdb-20260903.ebuild
+
 # The same merge with a build that fails after printing far more than
 # BuildKit's 2 MiB step log limit
 build noisy-fail 92a7d5bde \
@@ -128,7 +136,7 @@ check "a later failure prints only its own build.log" \
 check "and both are reported as build failures" \
 	summary_has two-fail 'FAILED \(build\)' dev-python/graphql-core/graphql-core-3.3.0.ebuild
 
-for c in graphql regdb masked-dep noisy-fail two-fail; do
+for c in graphql regdb masked-dep needs-use noisy-fail two-fail; do
 	echo "=== ${c} summary"
 	sed -E 's/^(#[0-9]+ )?[0-9.]+ //' "${work}/${c}.log" | sed -n '/=== build test summary ===/,/=== end summary ===/p' |
 		sed 's/^/    /'

@@ -13,6 +13,12 @@ SUMMARY=''
 MARKER=$(mktemp)
 [ -d '/etc/portage/env' ] || mkdir -p /etc/portage/env/
 printf 'FEATURES="%s test"\n' "${FEATURES}" >> /etc/portage/env/features-test
+if [ -f /etc/portage/package.use ]; then
+  cat "$(dirname "$0")/test-build.package.use" >> /etc/portage/package.use
+else
+  mkdir -p /etc/portage/package.use
+  cp "$(dirname "$0")/test-build.package.use" /etc/portage/package.use/zz-test-build
+fi
 
 pretend_build() {
   emerge --getbinpkg=y --buildpkg=n --jobs="$(nproc)" --load-average="$(nproc)" --verbose --pretend "${1}"
