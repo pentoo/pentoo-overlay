@@ -7,7 +7,7 @@ DESCRIPTION="Pentoo scanner meta ebuild"
 HOMEPAGE="https://www.pentoo.org"
 LICENSE="GPL-3"
 SLOT="0"
-KEYWORDS="amd64 arm x86"
+KEYWORDS="~amd64 ~x86"
 
 IUSE="pentoo-full"
 
