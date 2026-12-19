@@ -1,0 +1,33 @@
+name: makemo
+on:
+  pull_request:
+    branches:
+      - master
+    paths:
+      - pentoo/pentoo-livecd/files/makemo-*
+      - scripts/qa/test-makemo.sh
+      - .github/workflows/makemo.yaml
+  push:
+    branches: [master]
+    paths:
+      - pentoo/pentoo-livecd/files/makemo-*
+      - scripts/qa/test-makemo.sh
+      - .github/workflows/makemo.yaml
+
+permissions:
+  contents: read
+
+jobs:
+  makemo:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+
+      - name: Shellcheck
+        run: scripts/qa/annotated Shellcheck shellcheck -f gcc -e SC1091,SC2199 pentoo/pentoo-livecd/files/makemo-* scripts/qa/test-makemo.sh
+
+      - name: Test makemo in pentoo-core-ci
+        run: |
+          docker create --name portage gentoo/portage
+          scripts/qa/annotated "makemo test" docker run --rm --volumes-from portage -v "$PWD":/var/db/repos/pentoo:ro pentoolinux/pentoo-core-ci bash /var/db/repos/pentoo/scripts/qa/test-makemo.sh

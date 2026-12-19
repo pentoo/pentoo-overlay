@@ -1,0 +1,37 @@
+name: binary-driver-handler
+on:
+  pull_request:
+    branches:
+      - master
+    paths:
+      - pentoo/pentoo-livecd/files/binary-driver-handler.*
+      - scripts/qa/test-binary-driver-handler.sh
+      - .github/workflows/binary-driver-handler.yaml
+  push:
+    branches: [master]
+    paths:
+      - pentoo/pentoo-livecd/files/binary-driver-handler.*
+      - scripts/qa/test-binary-driver-handler.sh
+      - .github/workflows/binary-driver-handler.yaml
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  binary-driver-handler:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+
+      - name: Shellcheck
+        run: |
+          shellcheck -s sh -f gcc pentoo/pentoo-livecd/files/binary-driver-handler.initd-*
+          shellcheck -f gcc scripts/qa/test-binary-driver-handler.sh
+
+      - name: Test binary-driver-handler
+        run: bash scripts/qa/test-binary-driver-handler.sh

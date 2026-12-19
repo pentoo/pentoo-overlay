@@ -118,7 +118,7 @@ values=()
 while IFS= read -r v; do
 	values+=("${v}")
 done < <(
-	while IFS='|' read -r name _ _ expected _; do
+	while IFS='|' read -r name _ _ expected _ _; do
 		case ${name} in '' | '#'*) continue ;; esac
 		printf '%s\n' "${expected}"
 	done < "${cases}" | sort -u
