@@ -18,7 +18,10 @@
 #               with pentoo-video-cards in it); rerunning is idempotent
 #   --nvidia    print one word and nothing else: 580 if an NVIDIA card needs the
 #               580 driver branch, else current if an NVIDIA card works with the
-#               current branch, else none; not combined with --write
+#               current branch, else nouveau if there are NVIDIA cards that only
+#               nouveau can drive (older families, or any NVIDIA card when the
+#               architecture isn't x86_64), else none (no NVIDIA card at all);
+#               not combined with --write
 #
 # SYSFS, PCI_IDS and ARCH override the sysfs root, the pci.ids file and the
 # machine architecture (uname -m), for testing; --root only moves the config.
@@ -128,6 +131,7 @@ masks=()
 nvidia_mask=
 legacy_nvidia=
 current_nvidia=
+any_nvidia=
 
 for dev in "${sysfs}"/bus/pci/devices/*; do
 	[ -r "${dev}/class" ] || continue
@@ -158,6 +162,7 @@ for dev in "${sysfs}"/bus/pci/devices/*; do
 		cards="amdgpu radeonsi radeon"
 		;;
 	10de)
+		any_nvidia=1
 		family=$(printf '%s' "${device_name}" | grep -oE '^[A-Za-z]+' || true)
 		if [ "${arch}" != x86_64 ]; then
 			cards=nouveau
@@ -180,7 +185,22 @@ for dev in "${sysfs}"/bus/pci/devices/*; do
 		[ "${device}" = 1050 ] && cards=virgl
 		;;
 	15ad)
-		[ "${device}" = 0405 ] && notes+=("vmware is left out for ${label}: app-emulation/open-vm-tools[resolutionkms] needs mesa and libdrm without it, so 3D runs on the CPU (llvmpipe)")
+		[ "${device}" = 0405 ] && cards=vmware
+		;;
+	1b36)
+		[ "${device}" = 0100 ] && notes+=("${label} has no 3D; QEMU's virtio-gpu with 3D acceleration (virgl) gives the guest 3D")
+		;;
+	1234)
+		[ "${device}" = 1111 ] && notes+=("${label} has no 3D; QEMU's virtio-gpu with 3D acceleration (virgl) gives the guest 3D")
+		;;
+	1013)
+		[ "${device}" = 00b8 ] && notes+=("${label} has no 3D; QEMU's virtio-gpu with 3D acceleration (virgl) gives the guest 3D")
+		;;
+	80ee)
+		[ "${device}" = beef ] && notes+=("${label} has no 3D; set the VM's graphics controller to VMSVGA and enable 3D acceleration")
+		;;
+	1414)
+		[ "${device}" = 5353 ] && notes+=("${label} has no 3D, and Hyper-V has none for Linux guests")
 		;;
 	esac
 
@@ -205,10 +225,11 @@ explain=(
 	"intel:intel: Mesa OpenGL (iris, crocus), Vulkan (anv) and video decode; OpenCL through pentoo-opencl (intel-compute-runtime)"
 	"amdgpu:amdgpu radeonsi radeon: amdgpu and radeonsi give OpenGL, Vulkan (radv) and video decode on Radeon HD 7000 and newer, and ROCm OpenCL through pentoo-opencl; radeon covers older Radeons and xf86-video-ati, which radeonsi pulls in"
 	"nvidia:nvidia: the proprietary nvidia-drivers, also needed for CUDA and OpenCL (hashcat); it blacklists nouveau"
+	"vmware:vmware: Mesa's svga driver for VMware's SVGA II adapter (VMware, and VirtualBox's VMSVGA); 3D needs 3D acceleration enabled in the VM settings"
 	"virgl:virgl: Mesa's 3D driver for the QEMU/KVM virtio-gpu (3D needs virgl enabled on the host)"
 )
 
-order=(intel i915 amdgpu radeonsi radeon nvidia nouveau virgl)
+order=(intel i915 amdgpu radeonsi radeon nvidia nouveau vmware virgl)
 value=
 for c in "${order[@]}"; do
 	[ -n "${want[${c}]:-}" ] && value+=" ${c}"
@@ -221,6 +242,8 @@ if [ -n "${nvidia}" ]; then
 		echo 580
 	elif [ -n "${current_nvidia}" ]; then
 		echo current
+	elif [ -n "${any_nvidia}" ]; then
+		echo nouveau
 	else
 		echo none
 	fi

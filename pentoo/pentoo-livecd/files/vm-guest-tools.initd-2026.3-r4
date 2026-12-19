@@ -1,0 +1,18 @@
+#!/sbin/openrc-run
+# open-vm-tools (vmware-tools) only works under VMware and its init script
+# can't run everywhere, so start it only there.  Other hypervisors' guest
+# tools belong here too.
+
+depend() {
+	before xdm
+}
+
+start() {
+	vendor=$(cat "${VMGT_DMI:-/sys/class/dmi/id/sys_vendor}" 2> /dev/null) || return 0
+
+	if [ "${vendor}" = "VMware, Inc." ] && rc-service -e vmware-tools; then
+		einfo "VMware detected, starting vmware-tools"
+		rc-service vmware-tools start || ewarn "Unable to start vmware-tools"
+	fi
+	return 0
+}

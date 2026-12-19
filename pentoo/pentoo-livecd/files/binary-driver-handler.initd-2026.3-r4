@@ -53,7 +53,10 @@ start() {
 			fi
 			;;
 		none)
-			einfo "No supported NVIDIA GPU found, using nouveau"
+			# No NVIDIA GPU at all
+			;;
+		nouveau)
+			einfo "This NVIDIA GPU is only supported by nouveau, using it"
 			load_nouveau
 			;;
 		*)

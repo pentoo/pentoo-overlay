@@ -8,6 +8,7 @@ on:
     paths:
       - pentoo/pentoo-core/files/pentoo-video-cards
       - scripts/qa/test-video-cards.sh
+      - scripts/qa/test-ovt-fork-check.sh
       - scripts/qa/video-cards-resolve.sh
       - scripts/qa/video-cards/**
       - scripts/qa/Dockerfile.video-cards
@@ -15,12 +16,14 @@ on:
       - profiles/**
       - pentoo/pentoo-opencl/**
       - pentoo/pentoo-system/**
+      - app-emulation/open-vm-tools/**
       - .github/workflows/video-cards.yaml
   push:
     branches: [master]
     paths:
       - pentoo/pentoo-core/files/pentoo-video-cards
       - scripts/qa/test-video-cards.sh
+      - scripts/qa/test-ovt-fork-check.sh
       - scripts/qa/video-cards-resolve.sh
       - scripts/qa/video-cards/**
       - scripts/qa/Dockerfile.video-cards
@@ -28,6 +31,7 @@ on:
       - profiles/**
       - pentoo/pentoo-opencl/**
       - pentoo/pentoo-system/**
+      - app-emulation/open-vm-tools/**
       - .github/workflows/video-cards.yaml
 
 permissions:
@@ -45,10 +49,13 @@ jobs:
         uses: actions/checkout@v7
 
       - name: Shellcheck
-        run: scripts/qa/annotated Shellcheck shellcheck -f gcc pentoo/pentoo-core/files/pentoo-video-cards scripts/qa/test-video-cards.sh scripts/qa/video-cards-resolve.sh
+        run: scripts/qa/annotated Shellcheck shellcheck -f gcc pentoo/pentoo-core/files/pentoo-video-cards scripts/qa/test-video-cards.sh scripts/qa/test-ovt-fork-check.sh scripts/qa/video-cards-resolve.sh
 
       - name: Test pentoo-video-cards
         run: scripts/qa/annotated "Video cards test" scripts/qa/test-video-cards.sh
+
+      - name: Test the open-vm-tools fork check
+        run: scripts/qa/annotated "open-vm-tools fork check test" scripts/qa/test-ovt-fork-check.sh
 
   video-cards-resolve:
     runs-on: ubuntu-latest

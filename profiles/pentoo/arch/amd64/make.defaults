@@ -18,9 +18,9 @@ LLVM_TARGETS="X86"
 #   nvidia: the proprietary driver, also needed for CUDA; nouveau covers the
 #     cards it no longer supports
 #   virgl: 3D in QEMU/KVM guests with virtio-gpu
+#   vmware: mesa's svga driver, 3D in VMware guests and VirtualBox's VMSVGA;
+#     pentoo-system[video_cards_vmware] pulls in open-vm-tools
 # Values the gentoo tree has that are deliberately not set:
-#   vmware: app-emulation/open-vm-tools[resolutionkms] needs mesa and libdrm
-#     without it, and pentoo-system[video_cards_vmware] pulls in open-vm-tools
 #   virtualbox: masked by gentoo's arch/base/use.mask
 #   nvk: Vulkan on nouveau for Turing and newer, which get nvidia here; it adds
 #     rust to the mesa build
@@ -35,4 +35,4 @@ LLVM_TARGETS="X86"
 #   geode: x86 only
 #   asahi, exynos, freedreno, imagination, lima, omap, panfrost, panthor,
 #   tegra, v3d, vc4, vivante: ARM SoC GPUs
-VIDEO_CARDS="amdgpu radeonsi radeon intel i915 nvidia nouveau virgl"
+VIDEO_CARDS="amdgpu radeonsi radeon intel i915 nvidia nouveau virgl vmware"

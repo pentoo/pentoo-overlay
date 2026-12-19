@@ -4,6 +4,8 @@
 	67df  Ellesmere [Radeon RX 470/480/570/570X/580/580X/590]
 	73bf  Navi 21 [Radeon RX 6800/6800 XT / 6900 XT]
 	9440  RV770 [Radeon HD 4870]
+1013  Cirrus Logic
+	00b8  GD 5446
 10de  NVIDIA Corporation
 	0191  G80 [GeForce 8800 GTX]
 	06c0  GF100 [GeForce GTX 480]
@@ -14,10 +16,14 @@
 	2204  GA102 [GeForce RTX 3090]
 	2520  GA106M [GeForce RTX 3060 Mobile / Max-Q]
 	25a2  GA107M [GeForce RTX 3050 Mobile]
+1414  Microsoft Corporation
+	5353  Hyper-V virtual VGA
 15ad  VMware
 	0405  SVGA II Adapter
 1af4  Red Hat, Inc.
 	1050  Virtio 1.0 GPU
+1b36  Red Hat, Inc.
+	0100  QXL paravirtual graphic card
 8086  Intel Corporation
 	15bc  Ethernet Connection (7) I219-V
 	1916  Skylake GT2 [HD Graphics 520]

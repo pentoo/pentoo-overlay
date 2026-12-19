@@ -18,10 +18,10 @@ LLVM_TARGETS="X86"
 #     xf86-video-ati, which radeonsi pulls in and which needs libdrm[radeon]
 #   i915: mesa's driver for Intel GMA 900 to 3100 (Gen3); intel covers Gen4 on
 #   virgl: 3D in QEMU/KVM guests with virtio-gpu
+#   vmware: mesa's svga driver, 3D in VMware guests and VirtualBox's VMSVGA;
+#     pentoo-system[video_cards_vmware] pulls in open-vm-tools
 # Values the gentoo tree has that are deliberately not set:
 #   nvidia: no nvidia-drivers version supports 32-bit x86 on current kernels
-#   vmware: app-emulation/open-vm-tools[resolutionkms] needs mesa and libdrm
-#     without it, and pentoo-system[video_cards_vmware] pulls in open-vm-tools
 #   virtualbox: masked by gentoo's arch/base/use.mask
 #   nvk: Vulkan on nouveau for Turing and newer; it adds rust to the mesa build
 #   lavapipe, zink, d3d12: Vulkan on the CPU, OpenGL over Vulkan and the WSL
@@ -35,6 +35,6 @@ LLVM_TARGETS="X86"
 #   geode: AMD Geode X driver; fbdev and vesa still give these a desktop
 #   asahi, exynos, freedreno, imagination, lima, omap, panfrost, panthor,
 #   tegra, v3d, vc4, vivante: ARM SoC GPUs
-VIDEO_CARDS="amdgpu radeonsi radeon intel i915 nouveau virgl"
+VIDEO_CARDS="amdgpu radeonsi radeon intel i915 nouveau virgl vmware"
 
 BINPKG_COMPRESS_FLAGS="-c -T0 -15"

@@ -34,7 +34,8 @@ src_install() {
 	newsbin "${FILESDIR}"/makemo-2026.3-r2 makemo
 	newsbin "${FILESDIR}"/livecd-setpass-r13 livecd-setpass
 
-	newinitd "${FILESDIR}"/binary-driver-handler.initd-2026.3-r3 binary-driver-handler
+	newinitd "${FILESDIR}"/binary-driver-handler.initd-2026.3-r4 binary-driver-handler
+	newinitd "${FILESDIR}"/vm-guest-tools.initd-2026.3-r4 vm-guest-tools
 
 	exeinto /etc/skel/Desktop
 	#network manager shortcuts
