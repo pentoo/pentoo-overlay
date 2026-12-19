@@ -1,0 +1,64 @@
+#!/sbin/openrc-run
+
+depend() {
+	before xdm
+}
+
+load_nouveau() {
+	modprobe nouveau || ewarn "Unable to load the nouveau driver"
+}
+
+start() {
+	if grep -qw notouchyvideo "${BDH_CMDLINE:-/proc/cmdline}"; then
+		einfo "Skipping video driver setup by request"
+		return 0
+	fi
+
+	# Without nvidia-drivers nouveau autoloads
+	portageq has_version / x11-drivers/nvidia-drivers || return 0
+
+	video_cards=${BDH_VIDEO_CARDS:-$(portageq get_repo_path / pentoo)/scripts/pentoo-video-cards}
+	if [ ! -x "${video_cards}" ]; then
+		ewarn "${video_cards} is missing, not setting up video drivers"
+		return 0
+	fi
+
+	gpu=$("${video_cards}" --nvidia 2> /dev/null)
+	case ${gpu} in
+		current)
+			# The shipped driver was already loaded by udev
+			;;
+		580)
+			if portageq has_version / '<x11-drivers/nvidia-drivers-581'; then
+				modprobe nvidia || load_nouveau
+				return 0
+			fi
+			distfile=$(find "$(portageq envvar DISTDIR)" -maxdepth 1 -name 'NVIDIA-Linux-x86_64-580.*.run' 2> /dev/null | sort -V | tail -n 1)
+			if [ -z "${distfile}" ]; then
+				eerror "The nvidia-drivers 580 distfiles are missing from this ISO, using nouveau instead"
+				load_nouveau
+				return 0
+			fi
+			version=${distfile##*/NVIDIA-Linux-x86_64-}
+			version=${version%.run}
+			ebegin "Building the nvidia-drivers 580 branch for this GPU, this takes a few minutes"
+			modprobe -r nvidia_drm nvidia_modeset nvidia_uvm nvidia 2> /dev/null
+			if FEATURES="-getbinpkg" emerge --oneshot --nodeps --quiet-build --usepkg=n --getbinpkg=n "=x11-drivers/nvidia-drivers-${version}*" \
+				&& modprobe nvidia; then
+				eend 0
+			else
+				eend 1
+				eerror "Failed to build or load the nvidia-drivers 580 branch, using nouveau instead"
+				load_nouveau
+			fi
+			;;
+		none)
+			einfo "No supported NVIDIA GPU found, using nouveau"
+			load_nouveau
+			;;
+		*)
+			ewarn "Unable to detect the NVIDIA GPU generation, not setting up video drivers"
+			;;
+	esac
+	return 0
+}
