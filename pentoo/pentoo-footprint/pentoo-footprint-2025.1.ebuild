@@ -6,9 +6,9 @@ EAPI=8
 DESCRIPTION="Pentoo footprint meta ebuild"
 HOMEPAGE="https://www.pentoo.org"
 
-SLOT="0"
 LICENSE="GPL-3"
-KEYWORDS="amd64 ~arm x86"
+SLOT="0"
+KEYWORDS="~amd64 ~x86"
 IUSE="pentoo-full"
 
 # requires uvloop which needs old cython
