@@ -2,7 +2,8 @@
 # Distributed under the terms of the GNU General Public License v2
 
 # @ECLASS: github-archive.eclass
-# @MAINTAINER: blshkv@pentoo.ch
+# @MAINTAINER:
+# Anton Bolshakov <blshkv@pentoo.ch>
 # @SUPPORTED_EAPIS: 8
 # @BLURB: Simplify ebuilds that fetch GitHub commit snapshots or tagged releases
 # @DESCRIPTION:
@@ -24,28 +25,29 @@
 # HOMEPAGE defaults to "https://github.com/${GITHUB_REPOSITORY}" if unset.
 # S is set automatically and need not be repeated in the ebuild.
 #
-# @EXAMPLE: Commit snapshot
+# @EXAMPLE:
+# @SUBSECTION Commit snapshot
 # @CODE
 #   GITHUB_REPOSITORY="rizinorg/cutter"
 #   GITHUB_COMMIT="12c119fa857ba62ad3d4c23e6a413a8100961a69"
 #   inherit cmake github-archive
 # @CODE
 #
-# @EXAMPLE: Tagged release (explicit tag)
+# @SUBSECTION Tagged release (explicit tag)
 # @CODE
 #   GITHUB_REPOSITORY="owner/repo"
 #   GITHUB_TAG="v4.0.0-beta1"
 #   inherit cmake github-archive
 # @CODE
 #
-# @EXAMPLE: Tagged release (auto-derived from PV)
+# @SUBSECTION Tagged release (auto-derived from PV)
 # @CODE
 #   # For PV="4.0.0_beta1", derives GITHUB_TAG="v4.0.0-beta1"
 #   GITHUB_REPOSITORY="redasm-dev/commands"
 #   inherit cmake github-archive
 # @CODE
 #
-# @EXAMPLE: Release asset (custom upstream tarball)
+# @SUBSECTION Release asset (custom upstream tarball)
 # @CODE
 #   # Fetches .../releases/download/v2.5.0/Cutter-v2.5.0-src.tar.gz
 #   # S is set to ${WORKDIR}/Cutter-v2.5.0-src automatically
