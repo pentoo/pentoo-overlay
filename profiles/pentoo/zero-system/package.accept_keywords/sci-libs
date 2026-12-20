@@ -1,6 +1,6 @@
 =sci-libs/hipBLAS-7*
 =sci-libs/hipBLAS-common-7*
 sci-libs/keras
-sci-libs/rocBLAS
+=sci-libs/rocBLAS-7*
 sci-libs/tensorflow
 sci-libs/tensorflow-estimator
