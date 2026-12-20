@@ -47,7 +47,6 @@ RDEPEND="
 		sys-process/htop
 		sys-process/iotop-c
 		sys-process/usbtop
-		sys-process/glances
 		sys-power/powercap-utils
 		desktop? (
 			|| ( app-office/libreoffice app-office/libreoffice-bin )
