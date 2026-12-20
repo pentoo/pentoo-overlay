@@ -15,8 +15,8 @@ if [[ ${PV} == *9999 ]]; then
 	inherit git-r3
 	EGIT_REPO_URI="https://github.com/VonStruddle/PyHunter.git"
 else
-	SRC_URI="mirror://pypi/${PN:0:1}/${PN}/${P}.tar.gz"
-	KEYWORDS="~amd64 ~x86"
+	inherit pypi
+	KEYWORDS="~amd64"
 fi
 
 LICENSE="MIT"
