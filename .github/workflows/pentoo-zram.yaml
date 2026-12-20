@@ -1,0 +1,37 @@
+name: pentoo-zram
+on:
+  pull_request:
+    branches:
+      - master
+    paths:
+      - pentoo/pentoo-core/files/pentoo-zram.*
+      - scripts/qa/test-pentoo-zram.sh
+      - .github/workflows/pentoo-zram.yaml
+  push:
+    branches: [master]
+    paths:
+      - pentoo/pentoo-core/files/pentoo-zram.*
+      - scripts/qa/test-pentoo-zram.sh
+      - .github/workflows/pentoo-zram.yaml
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  pentoo-zram:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+
+      - name: Shellcheck
+        run: |
+          shellcheck -s sh -f gcc pentoo/pentoo-core/files/pentoo-zram.initd-*
+          shellcheck -f gcc scripts/qa/test-pentoo-zram.sh
+
+      - name: Test pentoo-zram
+        run: bash scripts/qa/test-pentoo-zram.sh

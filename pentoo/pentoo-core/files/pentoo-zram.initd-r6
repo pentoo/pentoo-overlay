@@ -1,0 +1,79 @@
+#!/sbin/openrc-run
+# Copyright 1999-2026 Gentoo Authors
+# Distributed under the terms of the GNU General Public License v2
+
+# PENTOO_ZRAM_* move the files used, for scripts/qa/test-pentoo-zram.sh
+sysfs=${PENTOO_ZRAM_SYSFS:-/sys/block/zram0}
+device=${PENTOO_ZRAM_DEV:-/dev/zram0}
+meminfo=${PENTOO_ZRAM_MEMINFO:-/proc/meminfo}
+swaps=${PENTOO_ZRAM_SWAPS:-/proc/swaps}
+
+depend() {
+	after modules
+}
+
+zram_size() {
+	if [ -n "${ZRAM_ABSOLUTE}" ]; then
+		echo "${ZRAM_ABSOLUTE}"
+		return
+	fi
+	case "${ZRAM_PERCENT:=17}" in
+		"" | *[!0-9]*) return 1 ;;
+	esac
+	awk -v p="${ZRAM_PERCENT}" '/^MemTotal:/ { printf "%dk\n", $2 * p / 100 }' "${meminfo}"
+}
+
+zram_reset() {
+	if grep -q "^${device} " "${swaps}"; then
+		swapoff "${device}" || return 1
+	fi
+	echo 1 > "${sysfs}/reset"
+}
+
+start() {
+	n=0
+	if ! size=$(zram_size) || [ -z "${size}" ]; then
+		eerror "ZRAM_PERCENT in /etc/conf.d/pentoo-zram must be a whole number"
+		return 1
+	fi
+	ebegin "Setting up ${size} of zram swap"
+	if [ ! -e "${sysfs}" ] && ! modprobe zram; then
+		eend 1 "Unable to load the zram module"
+		return 1
+	fi
+	while [ ! -e "${device}" ] && [ "${n}" -lt 5 ]; do
+		sleep 1
+		n=$((n + 1))
+	done
+	if [ "$(cat "${sysfs}/initstate" 2> /dev/null)" = 1 ] && ! zram_reset; then
+		eend 1 "${device} is already in use"
+		return 1
+	fi
+	# must be set before disksize
+	if ! echo "${ZRAM_ALGORITHM:-zstd}" > "${sysfs}/comp_algorithm" 2> /dev/null; then
+		ewarn "zram has no ${ZRAM_ALGORITHM:-zstd} compression, using the kernel's default"
+	fi
+	if ! echo "${size}" > "${sysfs}/disksize"; then
+		eend 1 "Unable to set the size of ${device} to ${size}"
+		return 1
+	fi
+	timeout -k 31 30 mkswap "${device}" > /dev/null
+	rc=$?
+	if [ "${rc}" -ne 0 ]; then
+		if [ "${rc}" -eq 124 ] || [ "${rc}" -eq 137 ]; then
+			eend 1 "mkswap timed out on ${device}"
+		else
+			eend 1 "mkswap failed on ${device}"
+		fi
+		return 1
+	fi
+	swapon -p "${ZRAM_PRIORITY:-10}" "${device}"
+	eend $? "Unable to turn on swap on ${device}"
+}
+
+stop() {
+	[ -e "${sysfs}" ] || return 0
+	ebegin "Removing zram swap"
+	zram_reset
+	eend $? "Unable to remove the swap on ${device}"
+}
