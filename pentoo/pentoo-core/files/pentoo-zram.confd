@@ -1,11 +1,17 @@
-# /etc/init.d/pentoo-zram
+# /etc/conf.d/pentoo-zram: settings for /etc/init.d/pentoo-zram, which turns on
+# a compressed swap device in RAM (zram); data typically compresses about 3x.
+# Apply changes with: rc-service pentoo-zram restart
 
-# ZRAM creates a virtual swap device in RAM
-# the data is compressed approximately 3x
-# defaults to ZRAM_PERCENT=17 if nothing is set
-
-# How large should zram be as a percentage of ram
+# size as a percentage of RAM (default 17)
 #ZRAM_PERCENT="17"
 
-# How large should zram swap be? (overrides ZRAM_PERCENTAGE)
-#ZRAM_ABSOLUTE="128M"
+# size as an absolute value like 512M or 4G, used instead of ZRAM_PERCENT
+#ZRAM_ABSOLUTE="4G"
+
+# compression algorithm, one of those listed in /sys/block/zram0/comp_algorithm
+# (default zstd)
+#ZRAM_ALGORITHM="zstd"
+
+# swap priority: higher is used first, and swap partitions default to -1, so
+# zram fills up before them (default 10)
+#ZRAM_PRIORITY="10"
