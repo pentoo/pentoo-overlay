@@ -1,4 +1,4 @@
-# Copyright 1999-2019 Gentoo Authors
+# Copyright 1999-2026 Gentoo Authors
 # Distributed under the terms of the GNU General Public License v2
 
 EAPI=8
@@ -6,30 +6,27 @@ EAPI=8
 MY_PN="jd-gui"
 MY_P="${MY_PN}-${PV}"
 
-inherit desktop
+inherit desktop xdg-utils
 
 DESCRIPTION="A standalone Java Decompiler GUI"
 HOMEPAGE="https://java-decompiler.github.io/"
 SRC_URI="https://github.com/java-decompiler/jd-gui/releases/download/v${PV}/${MY_P}.jar"
+S="${WORKDIR}"
 
 LICENSE="GPL-3"
 SLOT="0"
 KEYWORDS="amd64 x86"
-IUSE=""
 
-RDEPEND="virtual/jre"
-DEPEND="${RDEPEND}
-	!dev-util/jd-gui"
-
-S="${WORKDIR}"
+RDEPEND="
+	virtual/jre
+	!dev-util/jd-gui
+"
 
 src_unpack() {
-	dodir "${S}"
 	cp -L "${DISTDIR}/${A}" "${S}/" || die
 }
 
 src_install() {
-	dodir /opt/"${MY_PN}"
 	insinto /opt/"${MY_PN}"
 	doins "${MY_P}.jar"
 
@@ -41,7 +38,6 @@ src_install() {
 		export _JAVA_OPTIONS='-Dawt.useSystemAAFontSettings=on'
 		java -jar /opt/${MY_PN}/${MY_P}.jar >/dev/null 2>&1 &
 	EOF
-
 }
 
 pkg_postinst() {

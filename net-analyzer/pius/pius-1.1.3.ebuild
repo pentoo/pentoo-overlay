@@ -5,7 +5,7 @@ EAPI=8
 
 inherit go-module optfeature
 
-DESCRIPTION="Organizational asset discovery tool with 20+ plugins."
+DESCRIPTION="Organizational asset discovery tool with 20+ plugins"
 HOMEPAGE="https://github.com/praetorian-inc/pius https://github.com/praetorian-inc"
 SRC_URI="
 	https://github.com/praetorian-inc/${PN}/archive/refs/tags/v${PV}.tar.gz -> ${P}.gh.tar.gz
@@ -16,13 +16,8 @@ S="${WORKDIR}/${PN}-${PV}"
 LICENSE="MIT"
 SLOT="0"
 KEYWORDS="amd64"
-IUSE=""
-
 RESTRICT="test"
 
-RDEPEND=""
-
-DEPEND="${RDEPEND}"
 BDEPEND="
 	dev-lang/go
 "
@@ -67,7 +62,7 @@ src_install() {
 
 pkg_postinst() {
 	elog ""
-	optfeature "google-dorks capabilities." www-client/chromium
+	optfeature "google-dorks capabilities" www-client/google-chrome
 	elog ""
 	elog "More informations:"
 	elog "  - Documentation: https://github.com/praetorian-inc/pius"

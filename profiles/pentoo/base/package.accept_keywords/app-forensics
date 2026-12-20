@@ -9,7 +9,6 @@ app-forensics/libpff
 app-forensics/libvshadow
 =app-forensics/origami-pdf-2.1*
 app-forensics/pdf-parser
-~app-forensics/reglookup-1.0.1
 app-forensics/samhain
 app-forensics/stegoveritas
 app-forensics/thehive

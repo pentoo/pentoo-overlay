@@ -13,7 +13,6 @@ dev-util/objection
 ~dev-util/pyew-2.0
 dev-util/qark
 dev-util/recaf-bin
-dev-util/sonarqube-bin
 
 dev-util/jenkins-bin ~amd64
 dev-util/nvidia-cuda-toolkit
