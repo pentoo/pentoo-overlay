@@ -160,7 +160,6 @@ src_configure() {
 	echo "CONFIG_IEEE80211N=y" >> "${CONFIG}" || die
 	echo "CONFIG_IEEE80211AC=y" >> "${CONFIG}" || die
 	echo "CONFIG_IEEE80211AX=y" >> "${CONFIG}" || die
-	echo "CONFIG_IEEE80211BE=y" >> "${CONFIG}" || die
 	echo "CONFIG_OCV=y" >> "${CONFIG}" || die
 	echo "CONFIG_PEERKEY=y" >> "${CONFIG}" || die
 	echo "CONFIG_RSN_PREAUTH=y" >> "${CONFIG}" || die
@@ -209,16 +208,13 @@ src_compile() {
 src_install() {
 	insinto /etc/${PN}
 	doins ${PN}.{conf,accept,deny,eap_user,radius_clients,sim_db,wpa_psk}
-	if use wpe; then
-		doins "${FILESDIR}"/hostapd-int.conf "${FILESDIR}"/hostapd-ext.conf
-		newins "${FILESDIR}"/hostapd-wpe.conf ${P}-wpe.conf
-	fi
+	use wpe && doins "${FILESDIR}"/hostapd-int.conf "${FILESDIR}"/hostapd-ext.conf
 
 	fperms -R 600 /etc/${PN}
 
 	if use wpe; then
-		dobin ${PN}-wpe
-		dobin ${PN}_cli-wpe
+		newsbin ${PN} ${PN}-wpe
+		newbin ${PN}_cli ${PN}_cli-wpe
 		dosym ./${PN}-wpe /usr/sbin/${PN}
 		DESTDIR="${ED}" emake wpe
 	else
