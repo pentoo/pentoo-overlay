@@ -5,16 +5,15 @@ EAPI=8
 
 DISTUTILS_USE_PEP517=setuptools
 PYTHON_COMPAT=( python3_{12..14} )
-inherit distutils-r1
+inherit distutils-r1 pypi
 
 DESCRIPTION="tool for testing web applications"
 HOMEPAGE="https://github.com/cobrateam/splinter"
-SRC_URI="mirror://pypi/${PN::1}/${PN}/${P}.tar.gz"
 #SRC_URI="https://github.com/cobrateam/python-htmlentities/archive/${PV}.tar.gz -> ${P}.tar.gz"
 
 LICENSE="BSD"
 SLOT="0"
-KEYWORDS="~amd64 ~x86"
+KEYWORDS="~amd64"
 
 RDEPEND=">=dev-python/selenium-3.141.0[${PYTHON_USEDEP}]"
 DEPEND="${RDEPEND}

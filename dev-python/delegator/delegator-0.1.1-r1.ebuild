@@ -6,19 +6,16 @@ EAPI=8
 DISTUTILS_USE_PEP517=setuptools
 PYTHON_COMPAT=( python3_{12..14} )
 
-inherit distutils-r1
+PYPI_NO_NORMALIZE=1
+PYPI_PN="delegator.py"
+inherit distutils-r1 pypi
 
 DESCRIPTION="Subprocesses for Humans 2.0"
 HOMEPAGE="https://pypi.org/project/delegator.py/"
-SRC_URI="mirror://pypi/${PN:0:1}/${PN}.py/${PN}.py-${PV}.tar.gz"
 
 LICENSE="MIT"
 SLOT="0"
 KEYWORDS="amd64 ~arm64 x86"
-IUSE=""
 
-RDEPEND=""
-DEPEND="${RDEPEND}
+DEPEND="
 	>=dev-python/pexpect-4.1.0[${PYTHON_USEDEP}]"
-
-S="${WORKDIR}/${PN}.py-${PV}"

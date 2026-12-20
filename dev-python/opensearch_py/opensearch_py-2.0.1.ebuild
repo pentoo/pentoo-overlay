@@ -5,22 +5,19 @@ EAPI=8
 
 DISTUTILS_USE_PEP517=setuptools
 PYTHON_COMPAT=( python3_{12..14} pypy3 )
-inherit distutils-r1
+PYPI_NO_NORMALIZE=1
+PYPI_PN="opensearch-py"
+inherit distutils-r1 pypi
 
 DESCRIPTION="Python low-level client for OpenSearch"
 HOMEPAGE="
 		https://pypi.org/project/opensearch-py
 		https://github.com/opensearch-project/opensearch-py
 "
-MY_PN="opensearch-py"
-MY_P="${MY_PN}-${PV}"
-SRC_URI="mirror://pypi/${MY_PN:0:1}/${MY_PN}/${MY_P}.tar.gz"
-S="${WORKDIR}/${MY_P}"
 
-KEYWORDS="~amd64 ~x86"
 LICENSE="Apache-2.0"
 SLOT="0"
-IUSE=""
+KEYWORDS="~amd64 ~x86"
 REQUIRED_USE="${PYTHON_REQUIRED_USE}"
 
 BDEPEND="
