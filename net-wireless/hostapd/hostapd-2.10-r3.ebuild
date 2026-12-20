@@ -208,7 +208,10 @@ src_compile() {
 src_install() {
 	insinto /etc/${PN}
 	doins ${PN}.{conf,accept,deny,eap_user,radius_clients,sim_db,wpa_psk}
-	use wpe && doins "${FILESDIR}"/hostapd-int.conf "${FILESDIR}"/hostapd-ext.conf "${FILESDIR}/${P}"-wpe.conf
+	if use wpe; then
+		doins "${FILESDIR}"/hostapd-int.conf "${FILESDIR}"/hostapd-ext.conf
+		newins "${FILESDIR}"/hostapd-wpe.conf ${P}-wpe.conf
+	fi
 
 	fperms -R 600 /etc/${PN}
 
