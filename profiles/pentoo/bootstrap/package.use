@@ -14,6 +14,9 @@ net-wireless/bluez -cups
 sys-apps/util-linux -udev
 sys-auth/pambase -caps
 sys-auth/polkit -gtk -pam
+# a binutils binpkg with debuginfod can be merged before elfutils, and its readelf then
+# can't load libdebuginfod.so.1 when glibc's configure probes for ifunc support
+sys-devel/binutils -debuginfod
 sys-libs/libcap -pam
 sys-libs/ncurses -gpm
 sys-libs/pam -elogind
