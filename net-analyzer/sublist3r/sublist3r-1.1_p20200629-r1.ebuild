@@ -1,4 +1,4 @@
-# Copyright 1999-2020 Gentoo Authors
+# Copyright 1999-2026 Gentoo Authors
 # Distributed under the terms of the GNU General Public License v2
 
 EAPI=8
@@ -6,22 +6,21 @@ EAPI=8
 PYTHON_COMPAT=( python3_{12..14} )
 inherit python-r1
 
-HASH_COMMIT="3f5fc6da0142540c56e97c98f9925bb7d0855fb5"
+HASH_COMMIT="729d649ec5370730172bf6f5314aafd68c874124"
 
 DESCRIPTION="Enumerate subdomains of websites using OSINT"
 HOMEPAGE="https://github.com/aboul3la/Sublist3r"
-SRC_URI="https://github.com/aboul3la/Sublist3r/archive/${HASH_COMMIT}.zip -> ${P}.zip"
+SRC_URI="https://github.com/aboul3la/Sublist3r/archive/${HASH_COMMIT}.tar.gz -> ${P}.gh.tar.gz"
+S="${WORKDIR}/Sublist3r-${HASH_COMMIT}"
 
 LICENSE="GPL-3"
 SLOT="0"
 KEYWORDS="~amd64 ~x86"
-IUSE=""
+REQUIRED_USE="${PYTHON_REQUIRED_USE}"
 
-RDEPEND="dev-python/dnspython[${PYTHON_USEDEP}]
+RDEPEND="${PYTHON_DEPS}
+	dev-python/dnspython[${PYTHON_USEDEP}]
 	dev-python/requests[${PYTHON_USEDEP}]"
-DEPEND="${RDEPEND}"
-
-S="${WORKDIR}/Sublist3r-${HASH_COMMIT}"
 
 src_prepare() {
 	#make it a module

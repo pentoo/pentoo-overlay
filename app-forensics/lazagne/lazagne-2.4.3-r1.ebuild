@@ -26,6 +26,7 @@ else
 fi
 
 SLOT="0"
+REQUIRED_USE="${PYTHON_REQUIRED_USE}"
 
 # using bundled memorypy instead dev-python/memorpy
 RDEPEND="${PYTHON_DEPS}
