@@ -4,13 +4,14 @@
 EAPI=8
 
 #CMAKE_MAKEFILE_GENERATOR=emake
-inherit cmake
+inherit cmake flag-o-matic
 
 DESCRIPTION="Digital Speech Decoder"
 HOMEPAGE="https://github.com/szechyjs/dsd"
 LICENSE="BSD"
 SLOT="0"
 IUSE="test"
+RESTRICT="!test? ( test )"
 
 if [[ ${PV} == "9999" ]] ; then
 	EGIT_REPO_URI="https://github.com/szechyjs/dsd.git"
@@ -38,6 +39,8 @@ src_prepare() {
 }
 
 src_configure() {
+	# dsd.h typedefs bool, which C23 reserves
+	append-cflags -std=gnu17
 	mycmakeargs=(
 		-DDISABLE_TEST="$(usex test OFF ON)"
 	)
