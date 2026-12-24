@@ -14,10 +14,9 @@ if [ "${PV}" = "9999" ]; then
 	inherit git-r3
 	EGIT_REPO_URI="https://github.com/JelmerT/cc2538-bsl.git"
 else
-	inherit vcs-snapshot
 	GIT_COMMIT="28cce9749bfb73c50363ded01bd8001b1639d9fb"
-	SRC_URI="https://github.com/JelmerT/cc2538-bsl/archive/${GIT_COMMIT}.tar.gz -> ${P}.tar.gz"
-	#S="${PN}-${GIT_COMMIT}"
+	SRC_URI="https://github.com/JelmerT/cc2538-bsl/archive/${GIT_COMMIT}.tar.gz -> ${P}.gh.tar.gz"
+	S="${WORKDIR}/${PN}-${GIT_COMMIT}"
 	KEYWORDS="amd64"
 fi
 

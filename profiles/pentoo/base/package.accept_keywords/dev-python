@@ -71,7 +71,6 @@ dev-python/mitmproxy-wireguard amd64
 ~dev-python/cookies-2.2.1
 ~dev-python/psycopg-2.6.2
 ~dev-python/pycurl-7.43.0.2
-~dev-python/PTP-0.3.0
 ~dev-python/python-owasp-zap-v2-0.0.9
 ~dev-python/PyVirtualDisplay-0.2
 
@@ -114,12 +113,9 @@ dev-python/cfscrape
 ~dev-python/attrs-17.4.0
 
 #required by net-analyzer/owtf
-dev-python/PTP
-dev-python/Js2Py
 dev-python/sqlalchemy_mixins
 dev-python/PyVirtualDisplay
 
-~dev-python/pyjsparser-2.5.2
 ~dev-python/selenium-3.13.0
 ~dev-python/hrt-0.1.0
 ~dev-python/markdown-2.6.9
