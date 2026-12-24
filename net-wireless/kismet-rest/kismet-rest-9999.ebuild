@@ -21,7 +21,6 @@ fi
 LICENSE="GPL-2+"
 SLOT="0"
 
-DEPEND="dev-python/requests
-		!<net-wireless/kismet-2019.05.1"
+DEPEND="dev-python/requests"
 RDEPEND="${DEPEND}"
 REQUIRED_USE="${PYTHON_REQUIRED_USE}"

@@ -5,7 +5,6 @@ EAPI=8
 
 DISTUTILS_USE_PEP517=setuptools
 PYTHON_COMPAT=( python3_{12..14} )
-DISTUTILS_USE_PEP517=setuptools
 inherit distutils-r1
 
 MY_PN="pyVNC"
@@ -15,7 +14,7 @@ HOMEPAGE="https://github.com/BC-SECURITY/pyVNC"
 
 LICENSE="MIT"
 SLOT="0"
-KEYWORDS="~amd64 ~x86"
+KEYWORDS="~amd64"
 
 if [[ "${PV}" == "2022"* ]]; then
 #	inherit git-r3
@@ -26,8 +25,6 @@ if [[ "${PV}" == "2022"* ]]; then
 else
 	SRC_URI="https://github.com/BC-SECURITY/pyVNC/archive/v${PV}.tar.gz -> ${P}.tar.gz"
 fi
-
-IUSE=""
 
 RDEPEND="dev-python/twisted[${PYTHON_USEDEP}]
 	dev-python/numpy[${PYTHON_USEDEP}]

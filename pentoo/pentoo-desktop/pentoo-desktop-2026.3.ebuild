@@ -128,9 +128,10 @@ src_install() {
 	doins "${FILESDIR}"/domo-roolz.jpg
 	doins "${FILESDIR}"/domo-roolz-shmoocon2014.png
 	doins "${FILESDIR}"/tux-winfly-killah.1600x1200.jpg
-	dosym /usr/share/pentoo/wallpaper/domo-roolz.jpg /usr/share/backgrounds/xfce/domo-roolz.jpg
-	dosym /usr/share/pentoo/wallpaper/domo-roolz-shmoocon2014.png /usr/share/backgrounds/xfce/domo-roolz-shmoocon2014.png
-	dosym /usr/share/pentoo/wallpaper/tux-winfly-killah.1600x1200.jpg /usr/share/backgrounds/xfce/tux-winfly-killah.1600x1200.jpg
+	local wallpaper
+	for wallpaper in domo-roolz.jpg domo-roolz-shmoocon2014.png tux-winfly-killah.1600x1200.jpg; do
+		dosym -r "/usr/share/pentoo/wallpaper/${wallpaper}" "/usr/share/backgrounds/xfce/${wallpaper}"
+	done
 
 	insinto /etc/skel/.config/xfce4
 	doins "${FILESDIR}"/helpers.rc

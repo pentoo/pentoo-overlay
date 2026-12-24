@@ -77,7 +77,7 @@ src_install() {
 
 	dodir /usr/share/doc/${PF}
 	cp -R "${S}"/readme/* "${D}"/usr/share/doc/${PF}
-	dosym /usr/share/doc/${PF} /usr/$(get_libdir)/${PN}/readme
+	dosym -r /usr/share/doc/${PF} /usr/$(get_libdir)/${PN}/readme
 
 	chown -R root:0 "${D}"
 }
