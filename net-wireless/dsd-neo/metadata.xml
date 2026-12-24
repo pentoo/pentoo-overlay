@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE pkgmetadata SYSTEM "https://www.gentoo.org/dtd/metadata.dtd">
+<pkgmetadata>
+	<maintainer type="person">
+		<email>sidhayn@gmail.com</email>
+		<name>Zero_Chaos</name>
+	</maintainer>
+	<use>
+		<flag name="airspy">Native Airspy R2/Mini input via <pkg>net-wireless/airspy</pkg></flag>
+		<flag name="codec2">M17 voice decoding via <pkg>media-libs/codec2</pkg></flag>
+		<flag name="curl">rdio-scanner API uploads via <pkg>net-misc/curl</pkg></flag>
+		<flag name="expat">RadioReference trunking data import via <pkg>dev-libs/expat</pkg></flag>
+		<flag name="rtlsdr">RTL-SDR input via <pkg>net-wireless/rtl-sdr</pkg></flag>
+		<flag name="soapysdr">SoapySDR input via <pkg>net-wireless/soapysdr</pkg></flag>
+	</use>
+	<upstream>
+		<remote-id type="github">arancormonk/dsd-neo</remote-id>
+	</upstream>
+</pkgmetadata>

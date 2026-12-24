@@ -111,7 +111,7 @@ RDEPEND="
 			net-analyzer/metasploit:9999
 			printer? ( net-print/foo2zjs )
 			net-wireless/dsd
-			net-wireless/dsd-fme
+			net-wireless/dsd-neo
 			net-wireless/dsdcc
 			net-wireless/fosphor_knob
 			net-wireless/hidclient
