@@ -13,11 +13,10 @@ SRC_URI="https://dev.pentoo.ch/~blshkv/distfiles/${P}.tar.bz2"
 LICENSE="GPL-2"
 SLOT="0"
 KEYWORDS="~amd64 ~x86"
-IUSE=""
 
 DEPEND="net-wireless/bluez:=
 	>=dev-libs/libxml2-2.6
-	>sys-libs/ncurses-5.4:=[tinfo]"
+	sys-libs/ncurses:=[tinfo]"
 RDEPEND="${DEPEND}"
 
 src_prepare() {

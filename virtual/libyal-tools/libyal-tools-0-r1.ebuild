@@ -5,8 +5,8 @@ EAPI=8
 
 DESCRIPTION="Virtual for all command line forensics tools provided by libyal"
 SLOT="0"
-KEYWORDS="amd64 x86"
-IUSE="nls unicode python fuse +threads debug"
+KEYWORDS="amd64 ~x86"
+IUSE="nls unicode python +fuse +threads debug"
 
 # This is a list of the packages and the command line tools contained within:
 # app-forensics/libbde: /usr/bin/bdeinfo
@@ -97,7 +97,7 @@ RDEPEND="
 	app-forensics/libesedb[nls=,unicode=,python=,threads=,debug=]
 	app-forensics/libevt[nls=,unicode=,python=,threads=,debug=]
 	app-forensics/libevtx[nls=,unicode=,python=,threads=,debug=]
-	>app-forensics/libewf-20171231[nls=,unicode=,python=,fuse=,threads=,debug=]
+	>=app-forensics/libewf-20260924[nls=,unicode=,python=,fuse=,threads=,debug=]
 	app-forensics/libexe[nls=,unicode=,python=,threads=,debug=]
 	app-forensics/libfsapfs[nls=,unicode=,python=,fuse=,threads=,debug=]
 	app-forensics/libfsclfs[nls=,unicode=,threads=,debug=]

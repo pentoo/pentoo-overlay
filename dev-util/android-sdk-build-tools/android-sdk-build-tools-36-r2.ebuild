@@ -36,6 +36,6 @@ src_install() {
 
 	for linkfile in aapt aapt2 apksigner dexdump zipalign
 	do
-		dosym "${EPREFIX}${ANDROID_SDK_BUILD_TOOLS_DIR}/$linkfile" /usr/bin/$linkfile
+		dosym -r "${ANDROID_SDK_BUILD_TOOLS_DIR}/$linkfile" /usr/bin/$linkfile
 	done
 }

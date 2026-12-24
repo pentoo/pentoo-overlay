@@ -6,7 +6,6 @@ EAPI=8
 DISTUTILS_USE_PEP517=setuptools
 PYTHON_COMPAT=( python3_{12..14} )
 PYPI_NO_NORMALIZE=1
-DISTUTILS_USE_PEP517=setuptools
 inherit distutils-r1 optfeature pypi
 
 DESCRIPTION="py.test fixture for benchmarking code"
@@ -19,9 +18,6 @@ RESTRICT="test" # fails
 
 RDEPEND="dev-python/pytest[${PYTHON_USEDEP}]
 	dev-python/py-cpuinfo[${PYTHON_USEDEP}]"
-BDEPEND="test? ( dev-python/elasticsearch[${PYTHON_USEDEP}]
-		dev-python/pygal[${PYTHON_USEDEP}]
-		dev-python/pygal[${PYTHON_USEDEP}] )"
 
 distutils_enable_tests pytest
 

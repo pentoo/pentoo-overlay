@@ -8,7 +8,7 @@ GITHUB_REPOSITORY="redasm-dev/redasm"
 CPM_VERSION="0.43.1"
 
 CPM_PACKAGES=(
-	"QHexView Dax89/QHexView v5.1.3"
+	"QHexView Dax89/QHexView v5.1.4"
 )
 
 inherit github-archive cpm-cmake
@@ -21,7 +21,7 @@ SLOT="0"
 KEYWORDS="~amd64 ~arm64 ~x86"
 
 DEPEND="
-	dev-libs/libredasm
+	~dev-libs/libredasm-${PV}
 	dev-qt/qtbase:6[widgets]
 "
 RDEPEND="${DEPEND}

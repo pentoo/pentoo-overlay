@@ -12,7 +12,6 @@ HASH_COMMIT="f753c4d287cd752fe926d2087236a98c3810d3e4"
 DESCRIPTION="Monitoring and tampering API calls of MacOS and iOS/Android apps"
 HOMEPAGE="https://dpnishant.github.io/appmon/"
 SRC_URI="https://github.com/dpnishant/appmon/archive/${HASH_COMMIT}.tar.gz -> ${P}.tar.gz"
-S=${WORKDIR}/${PN}-${HASH_COMMIT}
 
 S=${WORKDIR}/${PN}-${HASH_COMMIT}
 LICENSE="MIT"

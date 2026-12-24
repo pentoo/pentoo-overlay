@@ -7,15 +7,13 @@ DESCRIPTION="High-performance, mature and robust NOSQL graph database"
 HOMEPAGE="https://neo4j.com/"
 SRC_URI="https://dist.neo4j.org/${P}-unix.tar.gz"
 
-KEYWORDS="~amd64 ~x86"
 LICENSE="GPL-3"
 SLOT="0"
+KEYWORDS="~amd64 ~x86"
 
 # TODO: add support virtual/jre:11 (masked)
 RDEPEND="
 	acct-group/neo4j
-	!dev-db/neo4j-advanced
-	!dev-db/neo4j-enterprise
 	virtual/jre"
 
 src_prepare() {

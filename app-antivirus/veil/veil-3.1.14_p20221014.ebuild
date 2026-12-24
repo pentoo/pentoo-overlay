@@ -11,12 +11,11 @@ HOMEPAGE="https://github.com/Veil-Framework/Veil"
 COMMIT="d8acd4cc95eeb0216826aab8d4cff40179d9bf76"
 SRC_URI="https://github.com/Veil-Framework/Veil/archive/${COMMIT}.tar.gz -> ${P}.tar.gz"
 
-S="${WORKDIR}/Veil-${PV}"
+S="${WORKDIR}/Veil-${COMMIT}"
 LICENSE="GPL-3"
 SLOT="0"
 IUSE="tools"
 REQUIRED_USE="${PYTHON_REQUIRED_USE}"
-S="${WORKDIR}/Veil-${COMMIT}"
 
 RDEPEND="dev-python/pycryptodome
 	dev-python/pefile
