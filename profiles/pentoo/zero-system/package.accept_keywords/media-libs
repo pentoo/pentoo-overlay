@@ -8,3 +8,4 @@ media-libs/libopenshot
 media-libs/libopenshot-audio
 media-libs/elgato-streamdeck
 media-libs/noise-suppression-for-voice
+media-libs/mbelib-neo **
