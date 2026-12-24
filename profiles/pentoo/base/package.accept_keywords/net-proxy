@@ -1,5 +1,4 @@
 ~net-proxy/burpsuite-2024.3.1.4
-=net-proxy/zaproxy-2.9*
 
 net-proxy/redsocks
 ~net-proxy/bdfproxy-0.3.9

@@ -44,7 +44,7 @@ Z3_NAME="z3-${Z3_VER}-${Z3_ARCH}-glibc-${Z3_GLIBC_VER}"
 # ./gradle/support/fetchDependencies.gradle
 SRC_URI="https://github.com/NationalSecurityAgency/${PN}/archive/refs/tags/Ghidra_${PV}_build.tar.gz
 	https://dev.pentoo.ch/~blshkv/distfiles/${PN}-dependencies-${GRADLE_DEP_VER}.tar.gz
-	https://github.com/pxb1988/dex2jar/releases/download/v2.4/dex-tools-v2.4.zip
+	https://github.com/pxb1988/dex2jar/releases/download/v2.4/dex-tools-v2.4.zip -> dex2jar-2.4.zip
 	https://github.com/NationalSecurityAgency/ghidra-data/raw/Ghidra_${RELEASE_VERSION}/Debugger/dbgmodel.tlb
 	https://github.com/digitalsleuth/AXMLPrinter2/raw/691036a3caf84950fbb0df6f1fa98d7eaa92f2a0/AXMLPrinter2.jar
 	https://github.com/unsound/hfsexplorer/releases/download/hfsexplorer-0.21/hfsexplorer-0_21-bin.zip
@@ -138,7 +138,7 @@ src_unpack() {
 	mkdir -p "${S}/.gradle/flatRepo" || die "(1) mkdir failed"
 	cd "${S}/.gradle"
 
-	unpack dex-tools-v2.4.zip
+	unpack dex2jar-2.4.zip
 	cp dex-tools-v2.4/lib/dex-*.jar ./flatRepo || die "(2) cp failed"
 
 	cp "${DISTDIR}/AXMLPrinter2.jar" ./flatRepo  || die "(3) cp failed"

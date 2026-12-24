@@ -229,10 +229,6 @@ dev-python/IP2Location
 =dev-python/plotly-5*
 =dev-python/python3-saml-1.16*
 
-# required by net-analyzer/s3scanner
-~dev-python/coloredlogs-10.0
-~dev-python/pytest-xdist-1.31.0
-
 # required by net-analyzer/cipherscan
 ~dev-python/tlslite-ng-0.7.5
 

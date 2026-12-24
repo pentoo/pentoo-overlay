@@ -8,12 +8,12 @@ inherit java-pkg-2
 
 DESCRIPTION="Command line Java Decompiler"
 HOMEPAGE="https://github.com/kwart/jd-cli"
-SRC_URI="https://github.com/kwart/jd-cli/archive/refs/tags/jd-cli-${PV}.tar.gz -> ${P}.gh.tar.gz"
+SRC_URI="https://github.com/kwart/jd-cli/archive/refs/tags/jd-cli-${PV}.tar.gz -> jd-cli-${PV}.gh.tar.gz"
 S="${WORKDIR}/jd-cli-jd-cli-${PV}"
 
 LICENSE="GPL-3"
 SLOT="0"
-KEYWORDS="amd64 ~x86"
+KEYWORDS="amd64"
 
 CDEPEND="dev-java/jcommander:0
 	dev-java/slf4j-api:0
