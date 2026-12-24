@@ -1,4 +1,4 @@
-# Copyright 1999-2020 Gentoo Authors
+# Copyright 1999-2026 Gentoo Authors
 # Distributed under the terms of the GNU General Public License v2
 
 EAPI=8
@@ -10,29 +10,27 @@ HASH_COMMIT="fc989b1b9e8869f9182922dcafd58a1f30cb8973"
 
 DESCRIPTION="Information gathering tool designed for extracting metadata of public documents"
 HOMEPAGE="http://www.edge-security.com/metagoofil.php"
-SRC_URI="https://github.com/opsdisk/metagoofil/archive/${HASH_COMMIT}.zip -> ${P}.zip"
+SRC_URI="https://github.com/opsdisk/metagoofil/archive/${HASH_COMMIT}.tar.gz -> ${P}.gh.tar.gz"
+S=${WORKDIR}/${PN}-${HASH_COMMIT}
 
 LICENSE="GPL-2"
 SLOT="0"
 KEYWORDS="~amd64 ~x86"
-IUSE=""
+REQUIRED_USE="${PYTHON_REQUIRED_USE}"
 
-DEPEND=""
-RDEPEND="$(python_gen_cond_dep '
+RDEPEND="${PYTHON_DEPS}
+	$(python_gen_cond_dep '
 	dev-python/requests[${PYTHON_USEDEP}]
 	dev-python/googlesearch[${PYTHON_USEDEP}]
 	')
 "
-REQUIRED_USE="${PYTHON_REQUIRED_USE}"
-
-S=${WORKDIR}/${PN}-${HASH_COMMIT}
 
 src_configure() {
 	# Add the following line, so metagoofil.py can be executed directly.
 	sed -i '1i#!\/usr\/bin\/python' "${PN}".py || die
 
 	#relax deps
-	sed -i "s|==|>=|g" requirements.txt
+	sed -i "s|==|>=|g" requirements.txt || die
 }
 
 src_install() {

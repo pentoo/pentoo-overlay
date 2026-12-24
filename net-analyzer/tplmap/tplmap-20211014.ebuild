@@ -10,19 +10,14 @@ inherit python-single-r1
 DESCRIPTION="Server-Side Template Injection and code injection tool"
 HOMEPAGE="https://github.com/epinna/tplmap"
 
-if [[ ${PV} = *9999 ]]; then
-	inherit git-r3
-	EGIT_REPO_URI="https://github.com/epinna/tplmap.git"
-	KEYWORDS=""
-else
-	KEYWORDS="~amd64 ~x86"
-	EGIT_COMMIT="6f2150134dc637ff80478f623f28bb548ea2ca15"
-	SRC_URI="https://github.com/epinna/tplmap/archive/${EGIT_COMMIT}.tar.gz -> ${P}.tar.gz"
-fi
+EGIT_COMMIT="6f2150134dc637ff80478f623f28bb548ea2ca15"
+SRC_URI="https://github.com/epinna/tplmap/archive/${EGIT_COMMIT}.tar.gz -> ${P}.tar.gz"
+S="${WORKDIR}/${PN}-${EGIT_COMMIT}"
 
 LICENSE="GPL-3"
 SLOT="0"
 KEYWORDS="~amd64 ~x86"
+REQUIRED_USE="${PYTHON_REQUIRED_USE}"
 
 RDEPEND="${PYTHON_DEPS}
 	$(python_gen_cond_dep '
@@ -36,8 +31,6 @@ RDEPEND="${PYTHON_DEPS}
 
 DEPEND="${RDEPEND}"
 
-S="${WORKDIR}/${PN}-${EGIT_COMMIT}"
-
 pkg_setup() {
 	python-single-r1_pkg_setup
 }
@@ -48,7 +41,6 @@ src_prepare() {
 }
 
 src_install(){
-	dodir /usr/share/${PN}
 	insinto /usr/share/${PN}
 	doins -r *
 
