@@ -110,17 +110,19 @@ DEPEND="${RDEPEND}
 BDEPEND=">=dev-java/gradle-bin-${GRADLE_VER}:*
 		dev-python/pip"
 
-check_gradle_binary() {
-	gradle_link_target=$(readlink -n /usr/bin/gradle)
-	currentver="${gradle_link_target/gradle-bin-/}"
-	requiredver="${GRADLE_VER}"
-	einfo "Gradle version ${currentver} currently set."
-	if [ "$(printf '%s\n' "$requiredver" "$currentver" | sort -V | head -n1)" = "$requiredver" ]; then
-		einfo "Gradle version ${currentver} is >= ${requiredver}, proceeding with build..."
-	else
-		eerror "Gradle version ${requiredver} or higher must be eselected before building ${PN}."
-		die "Please run 'eselect gradle set gradle-bin-XX' when XX is a version of gradle >= ${requiredver}"
-	fi
+# "eselect gradle" may point at a version this release can't build with
+find_gradle() {
+	local bin ver
+	GRADLE_BIN=
+	while read -r bin; do
+		[[ -x ${bin} ]] || continue
+		ver="${bin##*/gradle-bin-}"
+		if ver_test "${ver}" -ge "${GRADLE_VER}"; then
+			GRADLE_BIN="${bin}"
+		fi
+	done < <(printf '%s\n' "${BROOT}"/usr/bin/gradle-bin-* | sort -V)
+	[[ -n ${GRADLE_BIN} ]] || die "no gradle-bin >= ${GRADLE_VER} found"
+	einfo "Using ${GRADLE_BIN}"
 }
 
 pkg_setup() {
@@ -217,10 +219,10 @@ src_prepare() {
 }
 
 src_compile() {
-	check_gradle_binary
+	find_gradle
 	export _JAVA_OPTIONS="$_JAVA_OPTIONS -Duser.home=$HOME -Djava.io.tmpdir=${T}"
 
-	GRADLE="gradle --gradle-user-home .gradle --console rich --no-daemon"
+	GRADLE="${GRADLE_BIN} --gradle-user-home .gradle --console rich --no-daemon"
 	GRADLE="${GRADLE} --offline --parallel --max-workers $(nproc)"
 	unset TERM
 	${GRADLE} prepDev -x check -x test || die
