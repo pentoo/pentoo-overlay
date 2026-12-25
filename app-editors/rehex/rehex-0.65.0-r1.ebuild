@@ -5,7 +5,7 @@ EAPI=8
 
 WX_GTK_VER="3.2-gtk3"
 
-LUA_COMPAT=( lua5-{3,4} )
+LUA_COMPAT=( lua5-4 )
 inherit wxwidgets lua-single xdg
 
 DESCRIPTION="Reverse Engineers' Hex Editor"

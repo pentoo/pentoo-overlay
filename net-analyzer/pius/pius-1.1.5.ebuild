@@ -15,7 +15,7 @@ SRC_URI="
 S="${WORKDIR}/${PN}-${PV}"
 LICENSE="MIT"
 SLOT="0"
-KEYWORDS="~amd64"
+KEYWORDS="amd64"
 RESTRICT="test"
 
 BDEPEND="

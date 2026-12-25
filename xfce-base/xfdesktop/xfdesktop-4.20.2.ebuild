@@ -1,4 +1,4 @@
-# Copyright 1999-2025 Gentoo Authors
+# Copyright 1999-2026 Gentoo Authors
 # Distributed under the terms of the GNU General Public License v2
 
 EAPI=8
@@ -15,8 +15,8 @@ SRC_URI="https://archive.xfce.org/src/xfce/${PN}/${PV%.*}/${P}.tar.bz2"
 # CC for /usr/share/backgrounds, see backgrounds/README.md
 LICENSE="GPL-2+ CC-BY-SA-4.0"
 SLOT="0"
-KEYWORDS="amd64 arm arm64 ~hppa ~loong ~mips ppc ppc64 ~riscv ~sparc x86"
-IUSE="libnotify pentoo pentoo-release +thunar wayland X"
+KEYWORDS="amd64 arm ~arm64 x86"
+IUSE="libnotify pentoo pentoo-release +thunar wayland +X"
 REQUIRED_USE="|| ( wayland X )"
 
 DEPEND="
@@ -42,7 +42,7 @@ RDEPEND="
 "
 BDEPEND="
 	dev-libs/glib
-	dev-util/gdbus-codegen
+	>=dev-util/gdbus-codegen-2.80.5-r1
 	dev-util/glib-utils
 	>=sys-devel/gettext-0.19.8
 	virtual/pkgconfig
