@@ -15,7 +15,7 @@ SRC_URI="
 
 LICENSE="Apache-2.0"
 SLOT="0"
-KEYWORDS="amd64 ~arm64"
+KEYWORDS="amd64 ~arm64 ~x86"
 IUSE="ae-isready amass-engine oam-assoc oam-enum oam-i2y oam-subs oam-track +oam-viz"
 
 BDEPEND=">=dev-lang/go-1.26.0:="

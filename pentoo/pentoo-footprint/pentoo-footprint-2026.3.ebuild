@@ -22,7 +22,7 @@ PDEPEND="
 		net-analyzer/sublist3r
 		net-analyzer/subfinder
 		net-analyzer/fierce
-		net-analyzer/dnsrecon
+		amd64? ( net-analyzer/dnsrecon )
 		net-analyzer/metagoofil
 		net-analyzer/p0f
 		net-analyzer/scanssh

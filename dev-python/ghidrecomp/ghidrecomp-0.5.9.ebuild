@@ -13,7 +13,7 @@ HOMEPAGE="https://pypi.org/project/ghidrecomp/"
 
 LICENSE="GPL-3"
 SLOT="0"
-KEYWORDS="amd64 ~arm64 ~x86"
+KEYWORDS="amd64 ~arm64"
 
 RDEPEND=">=dev-python/pyghidra-2.2.1[${PYTHON_USEDEP}]"
 DEPEND="${RDEPEND}"
