@@ -34,7 +34,9 @@ PENTOO_BINPKG_RESTRICTED="sys-kernel/pentoo-kernel sys-kernel/gentoo-kernel sys-
 			sys-kernel/pentoo-sources dev-python/twisted-web net-analyzer/metasploit sci-libs/lapack-reference x11-base/xorg-drivers app-admin/genmenu \
 			net-wireless/rtl8812au_aircrack-ng media-libs/libepoxy net-wireless/gr-ieee802154 x11-libs/libva acct-user/* acct-group/* pentoo/* virtual/* \
       x11-misc/xkeyboard-config"
-EMERGE_DEFAULT_OPTS="${EMERGE_DEFAULT_OPTS} --buildpkg-exclude \"${PENTOO_BINPKG_RESTRICTED}\" --usepkg-exclude \"${PENTOO_BINPKG_RESTRICTED}\""
+#a literal ' around ${PENTOO_BINPKG_RESTRICTED} would stop portage from expanding it
+PENTOO_QUOTE="'"
+EMERGE_DEFAULT_OPTS="${EMERGE_DEFAULT_OPTS} --buildpkg-exclude ${PENTOO_QUOTE}${PENTOO_BINPKG_RESTRICTED}${PENTOO_QUOTE} --usepkg-exclude ${PENTOO_QUOTE}${PENTOO_BINPKG_RESTRICTED}${PENTOO_QUOTE}"
 
 EMERGE_DEFAULT_OPTS="${EMERGE_DEFAULT_OPTS} --ask-enter-invalid --keep-going=y --binpkg-respect-use=y --tree --verbose --autounmask=n"
 EMERGE_DEFAULT_OPTS="${EMERGE_DEFAULT_OPTS} --binpkg-changed-deps=y --ignore-soname-deps=n"
@@ -84,12 +86,12 @@ L10N="en en-US"
 INSTALL_MASK="/lib/firmware/mediatek/BT_RAM_CODE_MT*.bin*"
 
 # Branding.eclass
-BRANDING_OS_NAME='Pentoo'
-BRANDING_OS_ID='pentoo'
-BRANDING_OS_ID_LIKE='gentoo'
-BRANDING_OS_HOME_URL='https://pentoo.org/'
-BRANDING_OS_SUPPORT_URL='https://pentoo.org/'
-BRANDING_OS_BUG_REPORT_URL='https://github.com/pentoo/pentoo-overlay/issues'
-BRANDING_OS_PRETTY_NAME='Pentoo Linux'
+BRANDING_OS_NAME="Pentoo"
+BRANDING_OS_ID="pentoo"
+BRANDING_OS_ID_LIKE="gentoo"
+BRANDING_OS_HOME_URL="https://pentoo.org/"
+BRANDING_OS_SUPPORT_URL="https://pentoo.org/"
+BRANDING_OS_BUG_REPORT_URL="https://github.com/pentoo/pentoo-overlay/issues"
+BRANDING_OS_PRETTY_NAME="Pentoo Linux"
 
 ACCEPT_LICENSE="${ACCEPT_LICENSE} google-chrome"

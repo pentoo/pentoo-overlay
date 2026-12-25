@@ -56,8 +56,9 @@ profile() {
 	echo 'gentoo:default/linux/amd64/23.0' > "${repo}/profiles/test/${name}/parent"
 	cat > "${repo}/profiles/test/${name}/make.defaults" <<-EOF
 		PENTOO_BINPKG_RESTRICTED="${list}"
+		PENTOO_QUOTE="'"
 		EMERGE_DEFAULT_OPTS="\${EMERGE_DEFAULT_OPTS} --binpkg-respect-use=y"
-		EMERGE_DEFAULT_OPTS="\${EMERGE_DEFAULT_OPTS} --buildpkg-exclude \"\${PENTOO_BINPKG_RESTRICTED}\" --usepkg-exclude \"\${PENTOO_BINPKG_RESTRICTED}\""
+		EMERGE_DEFAULT_OPTS="\${EMERGE_DEFAULT_OPTS} --buildpkg-exclude \${PENTOO_QUOTE}\${PENTOO_BINPKG_RESTRICTED}\${PENTOO_QUOTE} --usepkg-exclude \${PENTOO_QUOTE}\${PENTOO_BINPKG_RESTRICTED}\${PENTOO_QUOTE}"
 		${extra}
 	EOF
 }
