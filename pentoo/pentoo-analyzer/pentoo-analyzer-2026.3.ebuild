@@ -8,7 +8,7 @@ HOMEPAGE="https://www.pentoo.org"
 
 LICENSE="GPL-3"
 SLOT="0"
-KEYWORDS="~amd64 ~arm ~x86"
+KEYWORDS="~amd64 ~x86"
 IUSE="ipv6 java gnome ldap pentoo-extra pentoo-full"
 
 PDEPEND="
@@ -24,7 +24,7 @@ PDEPEND="
 	pentoo-full? (
 		ipv6? ( net-analyzer/thc-ipv6
 			net-analyzer/ipv6toolkit )
-		java? ( ldap? ( net-nds/jxplorer ) )
+		java? ( ldap? ( amd64? ( net-nds/jxplorer ) ) )
 		net-analyzer/net-snmp
 		net-analyzer/dnstracer
 		net-analyzer/ftester
@@ -35,6 +35,7 @@ PDEPEND="
 		net-analyzer/ngrep
 		net-analyzer/snmpenum
 		net-analyzer/sslscan
+		amd64? ( net-analyzer/sslyze )
 		net-analyzer/tcpreplay
 		amd64? ( net-analyzer/termshark )
 		net-misc/socat
@@ -43,9 +44,7 @@ PDEPEND="
 		net-analyzer/arpwatch
 		net-analyzer/cloudshark
 		net-analyzer/etherape
-		net-analyzer/sslyze
 	)"
-	# Move sslyze back to pentoo-full after https://github.com/pentoo/pentoo-overlay/issues/1544
 	# move net-analyzer/snort back to pentoo-full after it has been upgraded to 3.x
 
 #	net-nds/lat depends on mono

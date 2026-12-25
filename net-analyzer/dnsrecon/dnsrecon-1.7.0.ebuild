@@ -13,7 +13,7 @@ SRC_URI="https://github.com/darkoperator/dnsrecon/archive/${PV}.tar.gz -> ${P}.t
 LICENSE="GPL-2"
 SLOT="0"
 
-KEYWORDS="~amd64 ~arm64"
+KEYWORDS="~amd64"
 IUSE="tools"
 
 RDEPEND="${PYTHON_DEPS}

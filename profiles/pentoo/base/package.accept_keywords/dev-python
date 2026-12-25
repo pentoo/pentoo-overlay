@@ -29,6 +29,7 @@ dev-python/fastkml
 dev-python/pycopy-binascii
 
 #required by net-analyzer/NetExec
+dev-python/aardwolf
 #pentoo packages
 dev-python/impacket
 dev-python/pypsrp
