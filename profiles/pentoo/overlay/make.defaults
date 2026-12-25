@@ -22,7 +22,9 @@ PENTOO_BINPKG_RESTRICTED="sys-kernel/pentoo-kernel sys-kernel/gentoo-kernel sys-
 			sys-kernel/pentoo-sources dev-python/twisted-web net-analyzer/metasploit sci-libs/lapack-reference x11-base/xorg-drivers app-admin/genmenu \
       net-wireless/rtl8812au_aircrack-ng pentoo/pentoo pentoo/pentoo-system media-libs/libepoxy net-wireless/gr-ieee802154"
 EMERGE_DEFAULT_OPTS="${EMERGE_DEFAULT_OPTS} --ask-enter-invalid --keep-going=y --binpkg-respect-use=y --tree --verbose --autounmask=n"
-EMERGE_DEFAULT_OPTS="${EMERGE_DEFAULT_OPTS} --buildpkg-exclude \"${PENTOO_BINPKG_RESTRICTED}\" --usepkg-exclude \"${PENTOO_BINPKG_RESTRICTED}\""
+#a literal ' around ${PENTOO_BINPKG_RESTRICTED} would stop portage from expanding it
+PENTOO_QUOTE="'"
+EMERGE_DEFAULT_OPTS="${EMERGE_DEFAULT_OPTS} --buildpkg-exclude ${PENTOO_QUOTE}${PENTOO_BINPKG_RESTRICTED}${PENTOO_QUOTE} --usepkg-exclude ${PENTOO_QUOTE}${PENTOO_BINPKG_RESTRICTED}${PENTOO_QUOTE}"
 EMERGE_DEFAULT_OPTS="${EMERGE_DEFAULT_OPTS} --quiet-build"
 
 XFCE_PLUGINS="${XFCE_PLUGINS} brightness menu logout trash"
