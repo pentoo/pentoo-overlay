@@ -5,6 +5,7 @@
 		<flag name="debug">Build with DWARF debug info, which the Pentoo config turns off, and install the unstripped vmlinux</flag>
 		<flag name="experimental">Apply the experimental genpatches; see "https://wiki.gentoo.org/wiki/Project:Kernel/Experimental"</flag>
 		<flag name="footgun">Apply the Kali patch that removes the channel change safety checks for wifi injection. Do not enable it unless you know what you are doing</flag>
+		<flag name="lts">Mark this as a longterm kernel, for virtual/pentoo-sources[lts]</flag>
 	</use>
 	<upstream>
 		<remote-id type="cpe">cpe:/o:linux:linux_kernel</remote-id>

@@ -25,7 +25,7 @@ S=${WORKDIR}/${MY_P}
 # Not keyworded until it has been tested by hand on real Pentoo installs,
 # not only in a VM.
 #KEYWORDS="~amd64 ~x86"
-IUSE="debug experimental footgun"
+IUSE="debug experimental footgun +lts"
 
 IDEPEND="initramfs? ( sys-kernel/pentoo-dracut )"
 
