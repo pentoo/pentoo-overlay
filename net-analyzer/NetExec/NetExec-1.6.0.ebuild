@@ -54,6 +54,10 @@ RDEPEND="
 "
 
 EPYTEST_PLUGINS=()
+EPYTEST_IGNORE=(
+	# get_local_ip was removed in 1.6.0 but test still imports it
+	tests/test_ip_excluseion.py
+)
 distutils_enable_tests pytest
 
 #src_prepare() {
