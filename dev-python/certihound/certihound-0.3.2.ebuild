@@ -13,7 +13,7 @@ HOMEPAGE="https://github.com/0x0Trace/Certihound"
 
 LICENSE="MIT"
 SLOT="0"
-KEYWORDS="~amd64"
+KEYWORDS="amd64"
 
 IUSE="kerberos"
 

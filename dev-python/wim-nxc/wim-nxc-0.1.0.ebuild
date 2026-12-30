@@ -14,6 +14,6 @@ HOMEPAGE="https://github.com/Pennyw0rth/wim-nxc"
 
 LICENSE="MIT"
 SLOT="0"
-KEYWORDS="~amd64"
+KEYWORDS="amd64"
 
 RESTRICT="test"

@@ -17,7 +17,7 @@ HOMEPAGE="https://github.com/Pennyw0rth/Certipy"
 
 LICENSE="MIT"
 SLOT="0"
-KEYWORDS="~amd64"
+KEYWORDS="amd64"
 
 RDEPEND="
 	>=dev-python/asn1crypto-1.5.1[${PYTHON_USEDEP}]
@@ -29,7 +29,7 @@ RDEPEND="
 	>=dev-python/requests-2.32.3[${PYTHON_USEDEP}]
 	dev-python/pycryptodome[${PYTHON_USEDEP}]
 	>=dev-python/beautifulsoup4-4.13.4[${PYTHON_USEDEP}]
-	>=dev-python/httpx-0.28.1[${PYTHON_USEDEP}]
+	>=dev-python/httpx-0.29.0[${PYTHON_USEDEP}]
 	>=dev-python/argcomplete-3.6.2[${PYTHON_USEDEP}]
 "
 DEPEND="${RDEPEND}"
