@@ -16,10 +16,12 @@ SLOT="0"
 KEYWORDS="amd64 ~arm64 x86"
 
 RDEPEND="
-	>=dev-python/impacket-0.12.0[${PYTHON_USEDEP}]
+	>=dev-python/impacket-0.13.0[${PYTHON_USEDEP}]
 	>=dev-python/cryptography-40.0.1[${PYTHON_USEDEP}]
 	>=dev-python/pyasn1-0.4.8[${PYTHON_USEDEP}]
 	>=dev-python/lxml-5.0[${PYTHON_USEDEP}]
+	>=dev-python/pypsrp-0.9.1[${PYTHON_USEDEP}]
+	>=dev-python/questionary-2.1.1[${PYTHON_USEDEP}]
 "
 DEPEND="${RDEPEND}"
 REQUIRED_USE="${PYTHON_REQUIRED_USE}"
