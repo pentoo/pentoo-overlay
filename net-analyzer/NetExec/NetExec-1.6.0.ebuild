@@ -16,35 +16,35 @@ LICENSE="BSD-2"
 SLOT="0"
 KEYWORDS="~amd64"
 
-#pyproject.toml, [tool.poetry.dependencies]
+#pyproject.toml, [project.dependencies]
 RDEPEND="
-	dev-python/poetry-dynamic-versioning[${PYTHON_USEDEP}]
-
-	>=dev-python/aardwolf-0.2.8[${PYTHON_USEDEP}]
+	>=dev-python/aardwolf-0.2.17[${PYTHON_USEDEP}]
 	>=dev-python/argcomplete-3.1.4[${PYTHON_USEDEP}]
 	>=dev-python/asyauth-0.0.20[${PYTHON_USEDEP}]
-	>=dev-python/beautifulsoup4-4.11[${PYTHON_USEDEP}]
 	>=dev-python/bloodhound-1.8.0[${PYTHON_USEDEP}]
-	>=dev-python/dploot-3.1.0[${PYTHON_USEDEP}]
+	>=dev-python/certihound-0.3.2[${PYTHON_USEDEP}]
+	>=dev-python/certipy-nxc-5.1.0_p1[${PYTHON_USEDEP}]
+	>=dev-python/cryptography-42.0.8[${PYTHON_USEDEP}]
+	>=dev-python/dploot-4.1.3[${PYTHON_USEDEP}]
 	>=dev-python/dsinternals-1.2.4[${PYTHON_USEDEP}]
-	>=dev-python/pyjwt-1.3.1[${PYTHON_USEDEP}]
 	>=dev-python/lsassy-3.1.11[${PYTHON_USEDEP}]
-	>=dev-python/masky-0.2.0[${PYTHON_USEDEP}]
-	>=dev-python/minikerberos-0.4.1[${PYTHON_USEDEP}]
-	>=dev-python/msldap-0.5.14[${PYTHON_USEDEP}]
+	>=dev-python/masky-0.2.1[${PYTHON_USEDEP}]
 	>=dev-python/neo4j-5.0.0[${PYTHON_USEDEP}]
+	>=dev-python/netifaces-0.11.0[${PYTHON_USEDEP}]
 	>=dev-python/paramiko-3.3.1[${PYTHON_USEDEP}]
+	>=dev-python/pefile-2024.8.26[${PYTHON_USEDEP}]
+	>=dev-python/psycopg-3.1.0[${PYTHON_USEDEP}]
 	>=dev-python/pyasn1-modules-0.3.0[${PYTHON_USEDEP}]
-	>=dev-python/pylnk3-0.4.2[${PYTHON_USEDEP}]
+	>=dev-python/pylnk3-0.4.3[${PYTHON_USEDEP}]
 	>=dev-python/pypsrp-0.8.1[${PYTHON_USEDEP}]
 	>=app-exploits/pypykatz-0.6.8[${PYTHON_USEDEP}]
-	>=dev-python/python-dateutil-2.8.2[${PYTHON_USEDEP}]
 	>=dev-python/python-libnmap-0.7.3[${PYTHON_USEDEP}]
 	>=dev-python/requests-2.27.1[${PYTHON_USEDEP}]
 	>=dev-python/rich-13.3.5[${PYTHON_USEDEP}]
 	>=dev-python/sqlalchemy-2.0.4[${PYTHON_USEDEP}]
 	>=dev-python/termcolor-2.4.0[${PYTHON_USEDEP}]
 	dev-python/terminaltables3[${PYTHON_USEDEP}]
+	dev-python/wim-nxc[${PYTHON_USEDEP}]
 	>=dev-python/xmltodict-0.13.0[${PYTHON_USEDEP}]
 	dev-python/impacket[${PYTHON_USEDEP}]
 	dev-python/oscrypto[${PYTHON_USEDEP}]
@@ -54,6 +54,14 @@ RDEPEND="
 "
 
 EPYTEST_PLUGINS=()
+EPYTEST_IGNORE=(
+	# get_local_ip was removed in 1.6.0 but test still imports it
+	tests/test_ip_excluseion.py
+	# API mismatch with packaged impacket version
+	tests/test_smb_signing.py
+	# behavior mismatch with packaged paramiko version
+	tests/test_ssh_incompatible_peer.py
+)
 distutils_enable_tests pytest
 
 #src_prepare() {

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE pkgmetadata SYSTEM "https://www.gentoo.org/dtd/metadata.dtd">
+<pkgmetadata>
+  <maintainer type="person">
+    <email>blshkv@pentoo.org</email>
+    <name>Anton Bolshakov</name>
+  </maintainer>
+  <upstream>
+    <remote-id type="github">0x0Trace/Certihound</remote-id>
+    <remote-id type="pypi">certihound</remote-id>
+  </upstream>
+  <use>
+    <flag name="kerberos">Enable Kerberos authentication support via gssapi</flag>
+  </use>
+</pkgmetadata>
