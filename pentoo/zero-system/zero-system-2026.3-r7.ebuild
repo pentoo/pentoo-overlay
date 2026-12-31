@@ -118,7 +118,6 @@ RDEPEND="
 			net-wireless/md380tools
 			net-wireless/nanovna-saver
 			net-wireless/sdrtrunk-bin
-			net-wireless/trunk-recorder
 			sys-auth/fprintd
 			sys-apps/preload
 			sci-ml/ollama
