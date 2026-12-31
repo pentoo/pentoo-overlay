@@ -58,7 +58,8 @@ env-update
 
 setup_env() {
   #colorize the updates even if colors end up in the logs
-  EMERGE_DEFAULT_OPTS="$(portageq envvar EMERGE_DEFAULT_OPTS) --color=y"
+  #a lone package ignores --jobs and prints its whole build log without --quiet-build, first so make.conf can override it
+  EMERGE_DEFAULT_OPTS="--quiet-build=y $(portageq envvar EMERGE_DEFAULT_OPTS) --color=y"
   export EMERGE_DEFAULT_OPTS
 
   if [ -n "${clst_subarch}" ]; then
