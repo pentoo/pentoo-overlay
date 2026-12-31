@@ -1,0 +1,37 @@
+name: power-profiles
+on:
+  pull_request:
+    branches:
+      - master
+    paths:
+      - pentoo/pentoo-core/pentoo-core-*.ebuild
+      - pentoo/pentoo-desktop/pentoo-desktop-*.ebuild
+      - scripts/qa/test-power-*.sh
+      - .github/workflows/power-profiles.yaml
+  push:
+    branches: [master]
+    paths:
+      - pentoo/pentoo-core/pentoo-core-*.ebuild
+      - pentoo/pentoo-desktop/pentoo-desktop-*.ebuild
+      - scripts/qa/test-power-*.sh
+      - .github/workflows/power-profiles.yaml
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  power-profiles:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+
+      - name: Shellcheck
+        run: shellcheck -f gcc scripts/qa/test-power-*.sh
+
+      - name: Test the switch to power-profiles-daemon
+        run: bash scripts/qa/test-power-profiles-switch.sh

@@ -20,7 +20,6 @@ HEADERS = {
 }
 
 IGNORE_PACKAGES = {
-    'sys-power/acpid',
     'www-apps/arachni',
     'app-misc/dradis',
     'dev-libs/openssl-chacha',
