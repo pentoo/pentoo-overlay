@@ -11,6 +11,16 @@ SLOT="0"
 KEYWORDS="amd64 arm ~arm64 x86"
 IUSE="X +chrome cups enlightenment +firefox kde livecd-stage1 mate pentoo-in-a-container pentoo-full policykit pulseaudio +vnc +xfce"
 
+# pkg_postinst enables power-profiles-daemon, so it has to be installed first
+RDEPEND="!pentoo-in-a-container? (
+		amd64? ( || (
+			sys-power/power-profiles-daemon
+			sys-apps/tuned[ppd]
+			sys-power/tlp
+		) )
+		x86? ( sys-power/power-profiles-daemon )
+	)"
+
 #X windows stuff
 PDEPEND="X? (
 		!livecd-stage1? ( || ( x11-base/xorg-server dev-libs/wayland ) )
@@ -147,4 +157,52 @@ src_install() {
 		insinto /etc/polkit-1/rules.d
 		doins "${FILESDIR}"/10-admin.rules
 	fi
+}
+
+in_runlevel() {
+	[[ -n $(compgen -G "${EROOT}/etc/runlevels/*/$1") ]]
+}
+
+# Having acpid or pentoo-powersave enabled asks for power management, so whoever
+# does gets power-profiles-daemon enabled once.
+enable_power_profiles() {
+	in_runlevel power-profiles-daemon && return 0
+	in_runlevel pentoo-powersave || in_runlevel acpid || return 0
+
+	if [[ ! -e ${EROOT}/etc/init.d/power-profiles-daemon ]]; then
+		ewarn "Not enabling power-profiles-daemon: it isn't installed"
+		return
+	fi
+	local other
+	for other in laptop_mode cpupower; do
+		if in_runlevel "${other}"; then
+			ewarn "Not enabling power-profiles-daemon: ${other} is enabled and sets the same things"
+			return
+		fi
+	done
+	if grep -qs scaling_governor "${EROOT}/etc/acpi/default.sh"; then
+		ewarn "Not enabling power-profiles-daemon: ${EROOT}/etc/acpi/default.sh sets the CPU"
+		ewarn "governor. Update it with dispatch-conf, then run:"
+		ewarn "  rc-update add power-profiles-daemon default"
+		return
+	fi
+
+	mkdir -p "${EROOT}/etc/runlevels/default" || die
+	ln -s /etc/init.d/power-profiles-daemon "${EROOT}/etc/runlevels/default/" || die
+	elog "power-profiles-daemon now switches the power settings between AC and battery."
+	elog "It starts at the next boot. To turn it off again, run:"
+	elog "  rc-update del power-profiles-daemon default"
+}
+
+pkg_postinst() {
+	use pentoo-in-a-container && return
+
+	local old upgrade=
+	for old in ${REPLACING_VERSIONS}; do
+		ver_test "${old}" -lt 2026.3-r1 && upgrade=1
+	done
+	if [[ -n ${upgrade} ]] && { use amd64 || use x86; }; then
+		enable_power_profiles
+	fi
+	rm -f "${EROOT}"/etc/runlevels/*/pentoo-powersave || die
 }

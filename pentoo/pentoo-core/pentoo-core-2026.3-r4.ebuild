@@ -89,7 +89,6 @@ PDEPEND="${PDEPEND}
 			sys-apps/bolt
 		)
 		!arm? (
-			sys-power/acpid
 			sys-kernel/genkernel
 			|| ( sys-boot/grub[themes] )
 			sys-boot/efibootmgr
@@ -141,7 +140,6 @@ src_install() {
 
 	if ! use pentoo-in-a-container; then
 		newinitd "${FILESDIR}"/pentoo-linux-symlinks.initd pentoo-linux-symlinks
-		newinitd "${FILESDIR}"/pentoo-powersave.initd pentoo-powersave
 		newinitd "${FILESDIR}"/pentoo-zram.initd-r6 pentoo-zram
 		newconfd "${FILESDIR}"/pentoo-zram.confd pentoo-zram
 	fi
@@ -155,6 +153,32 @@ pkg_preinst() {
 	fi
 }
 
+in_runlevel() {
+	[[ -n $(compgen -G "${EROOT}/etc/runlevels/*/$1") ]]
+}
+
+# acpid is no longer a dependency, so elogind has to handle the power button.
+# Outside a runlevel it only starts at the first login.
+enable_elogind() {
+	in_runlevel acpid || return 0
+	in_runlevel elogind && return 0
+
+	if [[ ! -e ${EROOT}/etc/init.d/elogind ]]; then
+		ewarn "pentoo-core no longer depends on acpid, and elogind isn't installed to handle"
+		ewarn "the power button. To keep acpid, run: emerge --noreplace sys-power/acpid"
+		return
+	fi
+
+	mkdir -p "${EROOT}/etc/runlevels/boot" || die
+	ln -s /etc/init.d/elogind "${EROOT}/etc/runlevels/boot/" || die
+	elog "elogind now starts at boot and handles the power button instead of acpid."
+	elog "It also suspends when a laptop's lid is closed. To turn that off, put this in"
+	elog "/etc/elogind/logind.conf.d/lid.conf:"
+	elog "  [Login]"
+	elog "  HandleLidSwitch=ignore"
+	elog "To stop starting elogind at boot, run: rc-update del elogind boot"
+}
+
 pkg_postinst() {
 	if [[ -z ${ROOT} ]] && has_version app-portage/getuto &&
 		has_version sec-keys/openpgp-keys-gentoo-release &&
@@ -164,4 +188,17 @@ pkg_postinst() {
 	else
 		ewarn "Run pentoo-updater or pentoo-trust-helper as root to trust the Pentoo binhost key"
 	fi
+
+	# before 2026.3-r1, pentoo-desktop's postinst still has to see this link
+	if ! has_version "<pentoo/pentoo-desktop-2026.3-r1"; then
+		rm -f "${EROOT}"/etc/runlevels/*/pentoo-powersave || die
+	fi
+
+	local old
+	for old in ${REPLACING_VERSIONS}; do
+		if ver_test "${old}" -lt 2026.3-r4 && ! use pentoo-in-a-container; then
+			enable_elogind
+			break
+		fi
+	done
 }
