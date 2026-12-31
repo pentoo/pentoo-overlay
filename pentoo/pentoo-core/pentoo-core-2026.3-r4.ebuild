@@ -141,7 +141,6 @@ src_install() {
 
 	if ! use pentoo-in-a-container; then
 		newinitd "${FILESDIR}"/pentoo-linux-symlinks.initd pentoo-linux-symlinks
-		newinitd "${FILESDIR}"/pentoo-powersave.initd pentoo-powersave
 		newinitd "${FILESDIR}"/pentoo-zram.initd-r6 pentoo-zram
 		newconfd "${FILESDIR}"/pentoo-zram.confd pentoo-zram
 	fi
@@ -163,5 +162,10 @@ pkg_postinst() {
 			ewarn "Trusting the Pentoo binhost key failed, run pentoo-trust-helper as root"
 	else
 		ewarn "Run pentoo-updater or pentoo-trust-helper as root to trust the Pentoo binhost key"
+	fi
+
+	# before 2026.3-r1, pentoo-desktop's postinst still has to see this link
+	if ! has_version "<pentoo/pentoo-desktop-2026.3-r1"; then
+		rm -f "${EROOT}"/etc/runlevels/*/pentoo-powersave || die
 	fi
 }
