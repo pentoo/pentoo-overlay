@@ -12,7 +12,7 @@
 # PRIMARY is NAME=URL; MIRRORS is a space-separated list of them.
 set -euo pipefail
 
-primary=${PRIMARY:-pentoo.ch=https://www.pentoo.ch/isos/Packages/}
+primary=${PRIMARY:-pentoo.org=https://www.pentoo.org/isos/Packages/}
 read -ra mirrors <<< "${MIRRORS:-umu=https://ftp.acc.umu.se/mirror/pentoo.ch/Packages/ osuosl=https://pentoo.osuosl.org/Packages/}"
 max_lag=${MAX_LAG:-86400}
 max_age=${MAX_AGE:-259200}

@@ -136,6 +136,9 @@ check "a later failure prints only its own build.log" \
 check "and both are reported as build failures" \
 	summary_has two-fail 'FAILED \(build\)' dev-python/graphql-core/graphql-core-3.3.0.ebuild
 
+check "no signed binpkg is rejected" \
+	eval "! grep -lF 'GnuPG verification failed' '${work}'/*.log"
+
 for c in graphql regdb masked-dep needs-use noisy-fail two-fail; do
 	echo "=== ${c} summary"
 	sed -E 's/^(#[0-9]+ )?[0-9.]+ //' "${work}/${c}.log" | sed -n '/=== build test summary ===/,/=== end summary ===/p' |

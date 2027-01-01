@@ -1,4 +1,4 @@
-name: www.pentoo.ch
+name: www.pentoo.org
 on:
   schedule:
     - cron: "17 */8 * * *"
@@ -11,4 +11,4 @@ jobs:
   check:
     uses: ./.github/workflows/mirror-check.yaml
     with:
-      mirror: pentoo.ch
+      mirror: pentoo.org

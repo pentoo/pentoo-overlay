@@ -6,7 +6,7 @@ EAPI=8
 DESCRIPTION="Six Degrees of Domain Admin"
 HOMEPAGE="https://github.com/electron-userland/electron-packager"
 SRC_URI="https://github.com/electron-userland/electron-packager/archive/v${PV}.tar.gz -> ${P}.tar.gz
-	https://dev.pentoo.ch/~blshkv/distfiles/electron-packager-14.0.1-node_modules.tar.gz"
+	https://dev.pentoo.org/~blshkv/distfiles/electron-packager-14.0.1-node_modules.tar.gz"
 
 LICENSE="BSD-2"
 SLOT="0"

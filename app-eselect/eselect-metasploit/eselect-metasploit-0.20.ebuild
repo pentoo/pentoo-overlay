@@ -4,7 +4,9 @@
 EAPI=8
 
 DESCRIPTION="eselect module for metasploit"
-HOMEPAGE="http://www.pentoo.ch/"
+HOMEPAGE="https://www.pentoo.org"
+
+S="${WORKDIR}"
 
 LICENSE="GPL-2"
 SLOT="0"
@@ -13,8 +15,6 @@ KEYWORDS="amd64 arm x86"
 		#dev-ruby/bundler-audit needed if we uncomment the code in msfloader which uses it
 RDEPEND="${DEPEND}
 		app-admin/eselect"
-
-S=${WORKDIR}
 
 src_install() {
 	#force to use the outdated bundled version of metasm
