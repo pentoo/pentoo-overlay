@@ -15,7 +15,7 @@ SRC_URI="https://github.com/BloodHoundAD/BloodHound/archive/refs/tags/v${PV}.tar
 	arm? (   https://${ELECTRON_URL}/${ELECTRON_P}-linux-armv7l.zip )
 	arm64? ( https://${ELECTRON_URL}/${ELECTRON_P}-linux-arm64.zip )
 	x86? (   https://${ELECTRON_URL}/${ELECTRON_P}-linux-ia32.zip )
-	https://dev.pentoo.ch/~blshkv/distfiles/${PN}-4.2.0-node_modules.tar.gz"
+	https://dev.pentoo.org/~blshkv/distfiles/${PN}-4.2.0-node_modules.tar.gz"
 #create modules using "npm install"
 
 S="${WORKDIR}/${PN}-Legacy-${PV}"

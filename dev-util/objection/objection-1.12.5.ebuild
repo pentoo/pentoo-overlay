@@ -11,7 +11,7 @@ DESCRIPTION="Runtime mobile exploration"
 HOMEPAGE="https://github.com/sensepost/objection"
 #to re-generate node_modules run "npm build agent/" in WORKDIR
 SRC_URI="https://github.com/sensepost/objection/archive/${PV}.tar.gz -> ${P}.tar.gz
-	https://dev.pentoo.ch/~blshkv/distfiles/objection-1.12.2-node_modules.tar.gz"
+	https://dev.pentoo.org/~blshkv/distfiles/objection-1.12.2-node_modules.tar.gz"
 
 LICENSE="GPL-3"
 SLOT="0"

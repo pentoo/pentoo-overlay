@@ -3,12 +3,13 @@
 
 EAPI=8
 
-
-DESCRIPTION="Engine used by jnitrace to intercept JNI API calls."
+DESCRIPTION="Engine used by jnitrace to intercept JNI API calls"
 HOMEPAGE="https://github.com/chame1eon/jnitrace-engine"
 HASH_COMMIT="1d1233c4c9f2bf197b94406dd4fa64a7adadb717"
 SRC_URI="https://github.com/chame1eon/jnitrace-engine/archive/${HASH_COMMIT}.tar.gz -> ${P}.tar.gz
-	https://dev.pentoo.ch/~blshkv/distfiles/${P}-node_modules.tar.gz"
+	https://dev.pentoo.org/~blshkv/distfiles/${P}-node_modules.tar.gz"
+
+S="${WORKDIR}/${PN}-${HASH_COMMIT}"
 
 LICENSE="MIT"
 SLOT="0"
@@ -16,8 +17,6 @@ KEYWORDS="~amd64 ~x86"
 
 BDEPEND="net-libs/nodejs[npm]"
 RDEPEND="net-libs/nodejs"
-
-S="${WORKDIR}/${PN}-${HASH_COMMIT}"
 
 NPM_FLAGS=(
 	--audit false

@@ -8,7 +8,7 @@ inherit desktop java-pkg-2 xdg-utils
 DESCRIPTION="A standalone Java Decompiler GUI"
 HOMEPAGE="https://java-decompiler.github.io/"
 SRC_URI="https://github.com/java-decompiler/jd-gui/archive/v${PV}.tar.gz -> ${P}.tar.gz
-	https://dev.pentoo.ch/~blshkv/distfiles/${PN}-dependencies-20210516.tar.gz"
+	https://dev.pentoo.org/~blshkv/distfiles/${PN}-dependencies-20210516.tar.gz"
 
 # run: pentoo/scripts/gradle_dependencies.py from "${S}" directory to generate dependencies
 # tar cvzf ./${P}-dependencies.tar.gz ./dependencies/

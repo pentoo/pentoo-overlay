@@ -4,12 +4,13 @@
 EAPI=8
 
 DESCRIPTION="Collection of browser's plugins for application security testing"
-HOMEPAGE="http://pentoo.ch"
+HOMEPAGE="https://www.pentoo.org"
+
+S="${WORKDIR}"
+
 LICENSE="GPL-3"
 SLOT="0"
 KEYWORDS="amd64 arm x86"
-
-S="${WORKDIR}"
 
 # ringleader
 

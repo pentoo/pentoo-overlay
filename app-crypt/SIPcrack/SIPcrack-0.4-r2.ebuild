@@ -7,7 +7,7 @@ inherit toolchain-funcs
 
 DESCRIPTION="SIPcrack is a SIP protocol login cracker"
 HOMEPAGE="http://www.remote-exploit.org/?page_id=418"
-SRC_URI="http://dev.pentoo.ch/~zero/distfiles/${P}.tar.gz"
+SRC_URI="https://dev.pentoo.org/~zero/distfiles/${P}.tar.gz"
 
 LICENSE="GPL-2"
 SLOT="0"
