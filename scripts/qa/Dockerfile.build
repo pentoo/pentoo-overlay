@@ -14,4 +14,8 @@ COPY . pentoo
 
 WORKDIR /var/db/repos/pentoo
 
+# The image has no keys for binpkg signatures, and portage rejects signed
+# binpkgs without them
+RUN pentoo-trust-helper
+
 RUN ./scripts/qa/test-build
