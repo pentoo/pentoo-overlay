@@ -370,3 +370,6 @@ dev-python/aiohttp-retry
 =dev-python/pybase64-1.5*
 =dev-python/pypika-0.51*
 =sci-ml/tokenizers-0.23*
+
+# use httpx2
+~dev-python/starlette-1.11.2
