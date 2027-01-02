@@ -59,7 +59,7 @@ for i in "${PLUGINS[@]}"
 do
 	declare -a arr
 	arr=(${i//;/ })
-	PL_URL="${PL_URL} ${ZAP_EXTENSIONS_URI}/${arr[0]}-v${arr[2]}/${arr[0]}-${arr[1]}-${arr[2]}.zap -> ${P}-${arr[0]}-${arr[1]}-${arr[2]}.zap"
+	PL_URL="${PL_URL} ${ZAP_EXTENSIONS_URI}/${arr[0]}-v${arr[2]}/${arr[0]}-${arr[1]}-${arr[2]}.zap -> ${PN}-${arr[0]}-${arr[1]}-${arr[2]}.zap"
 done
 
 DESCRIPTION="The OWASP Zed Attack Proxy for finding vulnerabilities in web applications"
@@ -83,7 +83,7 @@ src_prepare() {
 		do
 			arr=(${i//;/ })
 			rm "${S}"/plugin/"${arr[0]}"-*.zap
-			cp "${DISTDIR}/${P}-${arr[0]}-${arr[1]}-${arr[2]}.zap" "${S}"/plugin/${arr[0]}-${arr[1]}-${arr[2]}.zap || die "failed to copy"
+			cp "${DISTDIR}/${PN}-${arr[0]}-${arr[1]}-${arr[2]}.zap" "${S}"/plugin/${arr[0]}-${arr[1]}-${arr[2]}.zap || die "failed to copy"
 		done
 		cp "${DISTDIR}/"${PLUGIN_HUD} "${S}"/plugin/
 
