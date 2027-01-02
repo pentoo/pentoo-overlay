@@ -2,12 +2,14 @@
 
 ## Ebuild bump checklist
 
-For every version bump, run all three steps and fix errors before committing:
+For every version bump, run all four steps from the repo root and fix errors
+before committing:
 
 ```bash
-ebuild <pkg>-<ver>.ebuild manifest
-ebuild <pkg>-<ver>.ebuild clean install
+ebuild <category>/<package>/<pkg>-<ver>.ebuild manifest
+ebuild <category>/<package>/<pkg>-<ver>.ebuild clean install
 pkgcheck scan <category>/<package>/
+pkgcheck scan -C PentooCI --exit PentooCI --net --arches amd64
 ```
 
 `ebuild install` only builds the package - it does **not** check that declared
@@ -15,6 +17,16 @@ dependencies exist in the tree at the required version. `pkgcheck scan` is the
 step that catches `NonexistentDeps` / `NonsolvableDeps`. If you raise a dep
 version constraint, pkgcheck will tell you immediately if that version needs to
 be bumped first.
+
+The last command is the whole-repo scan that CI runs. Don't skip it: some
+checks, such as `MatchingChksums`, only run at repo scope and are silently left
+out when you scan a single package.
+
+`ebuild install` also doesn't merge the package, so it can't detect files that
+another package owns. Look at what it installed under
+`/var/tmp/portage/<category>/<pkg>-<ver>/image`. A Python package should add
+only its own module and `.dist-info` to `site-packages`, not stray upstream
+folders such as `docs` or `overrides`.
 
 ## Pull Request Requirements
 
