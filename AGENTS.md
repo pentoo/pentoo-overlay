@@ -50,7 +50,7 @@ counts from 0:
 - `pentoo-core` writes `${PV}` into `/etc/pentoo-release`, so its version is
   the Pentoo release users see.
 - Versions from 2025 and earlier number the quarters 1 to 4 (e.g.
-  `pentoo-exploit-2025.4`). Leave them as they are; the next change moves them
+  `pentoo-scanner-2025.2`). Leave them as they are; the next change moves them
   to the current quarter's version.
 
 ## Bumping Go-based ebuilds
@@ -120,7 +120,7 @@ four modes:
   `v1.2-beta1`):
 
   ```bash
-  GITHUB_REPOSITORY="projectdiscovery/nuclei"
+  GITHUB_REPOSITORY="dirkjanm/adidnsdump"
   inherit github-archive
   ```
 
